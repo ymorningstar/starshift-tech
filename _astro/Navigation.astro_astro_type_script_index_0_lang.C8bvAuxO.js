@@ -19,8 +19,8 @@ function u(){
     const uRect=e.getBoundingClientRect();
     const aRect=(activeLi||lis[0]).getBoundingClientRect();
     fullW=Math.ceil(cRect.width);
-    targetW=Math.max(126,Math.ceil(aRect.width)+48);
-    deltaX=Math.round((uRect.left+uRect.right)/2-(aRect.left+aRect.right)/2+8);
+    targetW=Math.max(78,Math.ceil(aRect.width)+24);
+    deltaX=Math.round((uRect.left+uRect.right)/2-(aRect.left+aRect.right)/2);
   }
   const clearDelay=()=>{if(delayTimer){clearTimeout(delayTimer);delayTimer=null}};
   lis.forEach(li=>{li.classList.remove("ss-nav-active")});
@@ -42,6 +42,7 @@ function u(){
       mBtn.querySelector(".ss-ico-close")?.classList.toggle("hidden",!v);
     };
     mBtn.addEventListener("click",()=>setOpen(!mOpen));
+    document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&mOpen)setOpen(!1)});
     mNav?.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{if(mOpen)setOpen(!1)}));
   }
   if(isDesktop){
