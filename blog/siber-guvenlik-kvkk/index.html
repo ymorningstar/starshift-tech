@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="author" content="StarShift">
+<meta name="keywords" content="StarShift, starshift.tech, Youssif Abdelfattah, AI agents, MCP server, Next.js, FastAPI, Supabase RLS, AppSec, CodePulse, Voidex AI">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/pwa-64x64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="msapplication-TileColor" content="#05070B"><meta name="theme-color" content="#05070B">
+<link rel="alternate" hreflang="en" href="https://starshift.tech/blog/siber-guvenlik-kvkk/">
+<link rel="alternate" hreflang="ar" href="https://starshift.tech/ar/blog/siber-guvenlik-kvkk/">
+<link rel="alternate" hreflang="x-default" href="https://starshift.tech/blog/siber-guvenlik-kvkk/">
+<link rel="alternate" type="application/rss+xml" title="StarShift Engineering RSS" href="https://starshift.tech/rss.xml">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/Midnight.woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/brand/starshift-header-dark-1x.webp" imagesrcset="/assets/brand/starshift-header-dark-1x.webp 1x, /assets/brand/starshift-header-dark.webp 2x" imagesizes="196px">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap"></noscript>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+<script>
+const startingWith=(s,r)=>({name,value})=>({name:name.startsWith(s)?name.replace(s,r):name,value});
+document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapAttributes(startingWith("data-xon.",Alpine.prefixed("on:")));Alpine.mapAttributes(startingWith("data-xbind.",Alpine.prefixed("bind:")));});
+window.addEventListener("load",()=>{if("paintWorklet"in CSS){CSS.paintWorklet.addModule("https://www.unpkg.com/css-houdini-squircle@0.3.0/squircle.min.js").catch(()=>{});}});
+</script>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "StarShift", "url": "https://starshift.tech/", "logo": "https://starshift.tech/pwa-512x512.png", "founder": {"@type": "Person", "name": "Youssif Abdelfattah"}, "contactPoint": {"@type": "ContactPoint", "email": "hello@starshift.tech", "contactType": "Customer Service", "availableLanguage": ["English", "Arabic"]}, "sameAs": ["https://github.com/ymorningstar", "https://github.com/codepulse-oss", "https://www.instagram.com/starshift.tech/", "https://youssif.is-a.dev"], "description": "StarShift is a global software engineering studio led by Youssif Abdelfattah specializing in AI agents, formal AppSec verification, and full-stack SaaS platforms."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "StarShift", "url": "https://starshift.tech/"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Cybersecurity and Data Protection Compliance: A Guide for Software Projects", "description": "Cybersecurity strategies in software projects, GDPR and data protection compliance framework, encryption methods, penetration testing, access control and security architecture design.", "datePublished": "2026-03-10T00:00:00.000Z", "dateModified": "2026-03-10T00:00:00.000Z", "image": "https://starshift.tech/assets/blog-archive/cybersecurity.8hczO1y4_1MgIO0.webp", "author": {"@type": "Person", "name": "Youssif Abdelfattah"}, "publisher": {"@type": "Organization", "name": "StarShift", "logo": {"@type": "ImageObject", "url": "https://starshift.tech/pwa-512x512.png"}}, "mainEntityOfPage": "https://starshift.tech/blog/siber-guvenlik-kvkk/"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://starshift.tech/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://starshift.tech/blog/"}, {"@type": "ListItem", "position": 3, "name": "Cybersecurity and Data Protection Compliance: A Guide for Software Projects", "item": "https://starshift.tech/blog/siber-guvenlik-kvkk/"}]}</script>
+<title>Cybersecurity and Data Protection Compliance: A Guide for Software Projects — StarShift</title>
+<meta name="description" content="Cybersecurity strategies in software projects, GDPR and data protection compliance framework, encryption methods, penetration testing, access control and security architecture design.">
+<link rel="canonical" href="https://starshift.tech/blog/siber-guvenlik-kvkk/">
+<meta property="og:title" content="Cybersecurity and Data Protection Compliance: A Guide for Software Projects — StarShift">
+<meta property="og:description" content="Cybersecurity strategies in software projects, GDPR and data protection compliance framework, encryption methods, penetration testing, access control and security architecture design.">
+<meta property="og:url" content="https://starshift.tech/blog/siber-guvenlik-kvkk/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://starshift.tech/images/meta/starshift_og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="StarShift Engineering Studio">
+<meta property="og:site_name" content="StarShift">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="publisher" content="StarShift">
+<meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate">
+<script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BScVxmeO.js"></script>
+<link rel="stylesheet" href="/_astro/_slug_.CyrQPc7M.css">
+
+</head><body class="bg-slate-50">
+<div class="texture-wrap" data-astro-cid-q2i7fl47><div class="texture-image" data-astro-cid-q2i7fl47></div></div>
+<header dir="ltr" data-astro-cid-ieyx6y3k>
+<a href="/" aria-label="StarShift" class="logo ss-header-logo" data-astro-cid-ieyx6y3k><img src="/assets/brand/starshift-header-dark-1x.webp" srcset="/assets/brand/starshift-header-dark-1x.webp 1x, /assets/brand/starshift-header-dark.webp 2x" sizes="196px" alt="StarShift" width="196" height="51" fetchpriority="high" decoding="async" class="ss-logo-img" data-astro-cid-mfljk7je></a>
+<div data-xdata="{ open: false }" class="navigation fixed right-0 top-0 z-50" data-xbind.class="{'w-full navbar-open': open}" data-astro-cid-ieyx6y3k>
+  <div class="ml-auto md:max-w-fit" data-xbind.class="{'w-full max-w-3xl': open, 'max-w-[12.5rem]': !open }" data-astro-cid-ieyx6y3k>
+    <div class="mx-auto w-full" data-astro-cid-ieyx6y3k>
+      <div class="shadow-thick resizable nav-container squircle relative mx-auto flex w-full flex-col justify-center bg-zinc-900 backdrop-blur-xl backdrop-filter md:flex-row-reverse" data-astro-cid-ieyx6y3k>
+        <div class="flex flex-row items-center justify-end md:hidden" data-astro-cid-ieyx6y3k>
+          <a href="/ar/blog/siber-guvenlik-kvkk/" data-astro-reload aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" data-xbind.class="{'hidden': open}" class="px-2.5 py-[0.4rem] font-mono text-xs font-semibold text-zinc-200 hover:text-white" data-astro-cid-ieyx6y3k>عربي</a>
+          <a class="px-2.5 py-[0.4rem]" href="/contact/" aria-label="Contact Page" data-astro-cid-ieyx6y3k>
+            <svg width="19" height="1em" class="text-white" data-xbind.class="{'hidden': open}" data-astro-cid-ieyx6y3k="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2M1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg>
+          </a>
+          <button data-xon.click="open = !open" data-xbind.style="{'padding-top': open ? '1rem' : '0.4rem'}" aria-label="Open navbar" class="inline-flex items-center justify-center px-3 py-[0.4rem] pr-4 text-white hover:text-blue-300 focus:text-white focus:outline-none" data-astro-cid-ieyx6y3k>
+            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" data-astro-cid-ieyx6y3k>
+              <path data-xbind.class="{'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+              <path data-xbind.class="{'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <nav dir="ltr" data-xbind.class="{'flex': open, 'hidden': !open}" class="hidden flex-grow flex-col justify-center py-12 md:flex md:py-0" data-astro-cid-ieyx6y3k>
+          <ul class="flex list-none flex-col items-end justify-center gap-2 px-2 text-center text-3xl md:flex-row md:items-center md:text-base" data-astro-cid-ieyx6y3k><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Home </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/about/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> About </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/work/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Projects </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/#services" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Services </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/blog/" class="inline-block cursor-pointer px-1 py-[0.33rem] active" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Blog </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/contact/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Contact </span></span></a></li><li class="ss-nav-lang-li" data-cursor-hover data-astro-cid-ieyx6y3k><a href="/ar/blog/siber-guvenlik-kvkk/" data-astro-reload aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> عربي </span></span></a></li></ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+<script type="module" src="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js"></script>
+<main data-astro-transition-scope="astro-5g5eesqo-2">
+<section>
+  <div class="mx-auto max-w-7xl px-8 py-12 md:px-12 lg:px-32 lg:py-32">
+    <div class="flex flex-col gap-6 pt-20">
+      <div class="flex md:justify-center">
+        <div class="inline-flex flex-col gap-4">
+          <div class="inline-flex items-center gap-4">
+            <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift" width="256" height="292" class="h-5 w-auto">
+            <div class="hidden h-1 w-20 bg-black md:block"></div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wide text-zinc-800">Written by: <a href="/about/" rel="author">StarShift</a> &middot; <time datetime="2026-03-10T00:00:00.000Z">Mar 10, 2026</time></span>
+          </div>
+          <h1 class="font-display text-4xl font-extrabold text-zinc-900 sm:text-5xl md:text-6xl lg:text-7xl leading-[1.15]">Cybersecurity and Data Protection Compliance: A Guide for Software Projects</h1>
+        </div>
+      </div>
+      <p class="max-w-2xl text-base text-slate-700"><em>Cybersecurity strategies in software projects, GDPR and data protection compliance framework, encryption methods, penetration testing, access control and security architecture design.</em></p>
+    </div>
+
+    <div class="mt-12 w-full justify-center">
+      <img src="/assets/blog-archive/cybersecurity.8hczO1y4_1MgIO0.webp" alt="Cybersecurity and Data Protection Compliance: A Guide for Software Projects" width="1024" height="1024" loading="eager" fetchpriority="high" decoding="async" class="mt-8 w-full rounded-lg object-cover shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-4 font-mono text-sm text-zinc-800">
+        <div class="flex flex-wrap items-center gap-1"><span class="py-3 font-semibold">TAGS:</span><ul class="flex flex-wrap justify-center"><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">cybersecurity</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">Regional Data Protection</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">gdpr</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">encryption</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">data protection</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">security</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">2026</a></li></ul></div>
+        <span class="py-3">~6 MIN</span>
+      </div>
+
+      <article class="prose-styles mt-12">
+        <p>Data security is the most critical issue of the digital age. Every day, millions of data breaches occur around the world, personal information is sold on the dark web, and companies pay billions of dollars in compensation. In 2026, cybersecurity is no longer just the IT department’s problem, it’s everyone’s responsibility, from the board of directors to the intern programmer.</p>
+<h2 id="cyber-threat-landscape-2026">Cyber ​​Threat Landscape 2026</h2>
+<p>The nature and volume of cyber attacks are increasing exponentially every year. Ransomware attacks have now become targeted and sophisticated, attackers determine the ransom amount after investigating the victim’s ability to pay. Phishing attacks are personalized with artificial intelligence, making them harder to detect. Supply chain attacks reach targets indirectly through trusted software vendors.</p>
+<p>The cost of an average data breach for businesses has exceeded $5 million by 2026. This cost includes technical intervention, legal processes, regulatory penalties, customer loss and reputational damage.</p>
+<h2 id="layered-security-architecture-defense-in-depth">Layered Security Architecture (Defense in Depth)</h2>
+<p>A single security measure is never enough. The layered security (defense in depth) principle envisages the application of multiple security layers on top of each other. Even if one layer is breached, subsequent layers stop the attack.</p>
+<p>The network security layer is the first line of defense. The firewall filters incoming and outgoing traffic. IDS/IPS systems detect and block suspicious network activities. DDoS protection absorbs voluminous attacks. Remote access security is provided with VPN.</p>
+<p>The application security layer ensures that the code itself is secure. Input validation sanitizes all user input. Protection is provided against common attack vectors such as SQL injection, XSS, CSRF. OWASP Top 10 vulnerabilities are systematically addressed. Secure coding standards (secure coding guidelines) are followed by developers.</p>
+<p>The data security layer protects the data itself. It is applied to database encryption with AES-256, communication encryption with TLS 1.3, and password hashing with bcrypt or Argon2. Additional masking techniques are used on sensitive data.</p>
+<p>The identity and access management layer ensures that the right people have access to the right data. Multi-factor authentication (MFA), role-based access control (RBAC), principle of least privilege and session management are the components of this layer.</p>
+<h2 id="Regional Data Protection-personal-data-protection-law-compliance-framework">GDPR & Regional Data Protection Compliance Framework</h2>
+<p>Regional Data Protection is the main regulation regarding the processing of personal data in MENA. It contains similar principles to the EU’s GDPR and provides for serious sanctions in case of violation.</p>
+<p>The obligation to inform requires informing individuals before data processing begins. It should be clearly stated what data is collected, for what purpose it is processed, with whom it is shared and for how long it will be stored.</p>
+<p>Explicit consent is the informed and free will-based approval of the individual for the processing of personal data. Consent must relate to a specific subject. General, vague consent texts are invalid.</p>
+<p>The data minimization principle requires collecting only the minimum data that is relevant and necessary for the purpose. Collecting data with the logic of “it will be needed in the future” is against Regional Data Protection.</p>
+<p>The right to erasure and to be forgotten is the right of individuals to request the deletion of their personal data. Systems must be designed to technically meet this demand.</p>
+<p>The breach notification obligation requires notification to the Personal Data Protection Board within 72 hours when a data breach is detected. Relevant persons should also be notified as soon as possible.</p>
+<p>The data processing inventory records in detail which personal data are processed, for what purpose and on what legal basis.</p>
+<h2 id="penetration-testing">Penetration Testing</h2>
+<p>Penetration testing (pentest) is when professional security experts attack a system from the attacker’s perspective and detect security vulnerabilities.</p>
+<p>Black box testing is a test in which the test team has no knowledge about the system and simulates a real attacker. White box testing is in-depth testing with full access to the source code and system architecture. Gray box test is a test performed with limited information and simulates the most realistic scenario.</p>
+<p>Testing scope should include: web application security (OWASP Top 10), API security (authentication, authorization, rate limiting), network security (port scanning, service detection), social engineering (phishing simulation) and physical security (server room access).</p>
+<h2 id="secure-software-development-lifecycle-sdlc">Secure Software Development Lifecycle (SDLC)</h2>
+<p>Security should be integrated from the beginning of the software development process, not left to the end.</p>
+<p>Potential risks are determined by threat modeling during the planning phase. Security architecture is created during the design phase. During the development phase, secure coding standards are applied and automatic security scanners (SAST/DAST) are run. During the testing phase, penetration testing is performed. Infrastructure security is verified during the deployment phase. Continuous monitoring and incident response plans are kept active during the operation phase.</p>
+<h2 id="incident-response-plan">Incident Response Plan</h2>
+<p>Every organization should have a cybersecurity incident response plan. The plan includes detection, containment, eradication, recovery and lesson learning phases.</p>
+<p>In the detection phase, SIEM (Security Information and Event Management) systems detect abnormal activities. In the containment phase, the spread of the attack is prevented. In the eradication phase, the source of the threat is eliminated. During the recovery phase, systems are returned to normal operation. During the lesson learning phase, the incident is analyzed and improvements are made to prevent similar incidents from recurring.</p>
+<h2 id="ipec-labs-security-approach">StarShift Security Approach</h2>
+<p>As StarShift, we strictly apply these security standards in all our projects. User data in StarShift AI, restaurant and customer information in Voidex Commerce, student data in the OmniNote & Enterprise Platforms, protecting the most sensitive data at military grade is our core commitment. Each of our projects undergoes comprehensive penetration testing before going live.</p>
+      </article>
+    </div>
+
+    <div class="mt-20 border-t border-zinc-200 pt-14">
+      <h2 class="font-display text-2xl font-bold text-zinc-900 md:text-3xl">More Engineering Dispatches</h2>
+      <div class="mt-8 grid grid-cols-1 gap-10 md:grid-cols-2"><a href="/blog/ai-native-saas-architecture-2026/" title="AI-Native SaaS Architecture: Multi-Tenancy, Supabase RLS &amp; 65-Provider BYOK Routing" class="group" data-astro-cid-lxd3lqjs><article class="relative flex h-full flex-1 flex-col overflow-hidden rounded-lg" data-astro-cid-lxd3lqjs><div class="article-overlay relative block w-full overflow-hidden lg:col-span-2 article-gradient-overlay" data-astro-cid-lxd3lqjs><img src="/assets/blog-archive/cloud-computing.CDVQlAeL_1gwkd8.webp" alt="AI-Native SaaS Architecture: Multi-Tenancy, Supabase RLS &amp; 65-Provider BYOK Routing" width="1024" height="1024" loading="lazy" decoding="async" class="relative aspect-[384/246] h-full w-full bg-center object-cover" data-astro-cid-lxd3lqjs="true"></div><div class="flex w-full flex-1 flex-col items-start justify-between pt-4 text-zinc-900 md:p-2 md:pt-6" data-astro-cid-lxd3lqjs><div class="w-full" data-astro-cid-lxd3lqjs><div data-astro-cid-lxd3lqjs><p class="font-mono text-lg font-medium uppercase tracking-wide text-zinc-900 lg:text-xl" data-astro-cid-lxd3lqjs>AI-Native SaaS Architecture: Multi-Tenancy, Supabase RLS &amp; 65-Provider BYOK Routing</p></div><p class="mt-2 line-clamp-3 text-base text-slate-700" data-astro-cid-lxd3lqjs>Architectural blueprints behind scaling Voidex AI to 150+ active storefronts: tenant isolation in PostgreSQL, WebAuthn Passkeys, and zero-leak encrypted vaults.</p></div><footer data-astro-cid-lxd3lqjs><div class="mt-6 inline-flex items-center gap-1.5" data-astro-cid-lxd3lqjs><p class="text-xs font-semibold text-slate-900" data-astro-cid-lxd3lqjs>StarShift</p><span aria-hidden="true" class="text-slate-600" data-astro-cid-lxd3lqjs>&middot;</span><div class="flex items-center gap-1.5 text-xs text-slate-700" data-astro-cid-lxd3lqjs><time datetime="2026-12-06T09:00:00.000Z" data-astro-cid-lxd3lqjs>Dec 6, 2026</time><span aria-hidden="true" data-astro-cid-lxd3lqjs>&middot;</span><span>~5 MIN</span></div></div></footer></div></article></a><a href="/blog/site-to-mcp-xhr-compilers/" title="Compiling Authorized Web Portals into Typed FastMCP Servers via XHR Interception" class="group" data-astro-cid-lxd3lqjs><article class="relative flex h-full flex-1 flex-col overflow-hidden rounded-lg" data-astro-cid-lxd3lqjs><div class="article-overlay relative block w-full overflow-hidden lg:col-span-2 article-gradient-overlay" data-astro-cid-lxd3lqjs><img src="/assets/blog-archive/api-design.JnZ1xPth_K0Sxd.webp" alt="Compiling Authorized Web Portals into Typed FastMCP Servers via XHR Interception" width="1024" height="1024" loading="lazy" decoding="async" class="relative aspect-[384/246] h-full w-full bg-center object-cover" data-astro-cid-lxd3lqjs="true"></div><div class="flex w-full flex-1 flex-col items-start justify-between pt-4 text-zinc-900 md:p-2 md:pt-6" data-astro-cid-lxd3lqjs><div class="w-full" data-astro-cid-lxd3lqjs><div data-astro-cid-lxd3lqjs><p class="font-mono text-lg font-medium uppercase tracking-wide text-zinc-900 lg:text-xl" data-astro-cid-lxd3lqjs>Compiling Authorized Web Portals into Typed FastMCP Servers via XHR Interception</p></div><p class="mt-2 line-clamp-3 text-base text-slate-700" data-astro-cid-lxd3lqjs>Skip brittle DOM clicking at runtime: inspect real GraphQL/REST network calls once, infer OpenAPI 3.1 schemas, and pause cleanly at human verification checkpoints.</p></div><footer data-astro-cid-lxd3lqjs><div class="mt-6 inline-flex items-center gap-1.5" data-astro-cid-lxd3lqjs><p class="text-xs font-semibold text-slate-900" data-astro-cid-lxd3lqjs>StarShift</p><span aria-hidden="true" class="text-slate-600" data-astro-cid-lxd3lqjs>&middot;</span><div class="flex items-center gap-1.5 text-xs text-slate-700" data-astro-cid-lxd3lqjs><time datetime="2026-12-04T09:00:00.000Z" data-astro-cid-lxd3lqjs>Dec 4, 2026</time><span aria-hidden="true" data-astro-cid-lxd3lqjs>&middot;</span><span>~5 MIN</span></div></div></footer></div></article></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-black text-white">
+  <div class="mx-auto max-w-7xl px-8 py-12 md:px-12 lg:px-32 lg:py-24">
+    <div class="flex flex-col items-center justify-center gap-10 p-8 text-center lg:p-20">
+      <p class="mt-8 font-display text-4xl font-semibold text-white md:text-6xl lg:text-8xl">Subscribe to our newsletter!</p>
+      <div class="relative mt-8 h-20 w-full max-w-[30rem] leading-6 lg:max-w-[35rem]" data-astro-cid-x26uyuqm>
+        <div class="origin-left-center squircle-bg-light absolute h-full w-full scale-100 transform rounded-xl bg-slate-200" data-astro-cid-x26uyuqm></div>
+        <form onsubmit="return window.__ssSubscribe(event,this,'en','/contact/');" class="h-full" data-astro-cid-x26uyuqm>
+          <input type="email" name="email" autocomplete="email" required aria-label="Your email" placeholder="Your email" class="pointer-events-auto relative m-0 h-full w-full cursor-text border-0 bg-transparent pl-5 pr-14 py-2 text-xl font-normal not-italic text-black outline-none placeholder:text-zinc-500 focus:ring-transparent" data-astro-cid-x26uyuqm>
+          <button type="submit" aria-label="Send newsletter form button" class="pointer-events-auto absolute right-5 top-1/2 m-0 inline-block h-8 w-8 -translate-y-1/2 scale-100 transform cursor-pointer bg-transparent p-0 text-center font-normal normal-case not-italic" data-astro-cid-x26uyuqm>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-astro-cid-x26uyuqm><path fill-rule="evenodd" clip-rule="evenodd" d="M1.9999 11.9998C1.9999 12.552 2.44762 12.9997 2.9999 12.9997H18.9757C18.8901 13.148 18.7838 13.2876 18.657 13.4144L12.2931 19.7784C11.9025 20.1689 11.9025 20.8021 12.2931 21.1926C12.6836 21.5831 13.3168 21.5831 13.7073 21.1926L22.1926 12.7073C22.5831 12.3168 22.5831 11.6836 22.1926 11.2931L22.1924 11.293L13.7071 2.80767C13.3166 2.41715 12.6834 2.41715 12.2929 2.80767C11.9024 3.1982 11.9024 3.83136 12.2929 4.22189L18.657 10.586C18.7836 10.7126 18.8896 10.8518 18.9752 10.9998H2.9999C2.44762 10.9997 1.9999 11.4475 1.9999 11.9998Z" fill="black" data-astro-cid-x26uyuqm></path></svg>
+          </button>
+          <p class="ss-sub-status mt-3 font-mono text-xs text-emerald-400" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section></main>
+<footer data-astro-cid-tgc5tww7>
+  <div class="mx-auto max-w-7xl w-full flex flex-col gap-12" data-astro-cid-tgc5tww7>
+    <div class="ss-footer-grid" data-astro-cid-tgc5tww7>
+      <div data-astro-cid-tgc5tww7>
+        <div class="ss-footer-col-title">Navigation</div>
+        <div class="ss-footer-links" data-astro-cid-tgc5tww7><a href="/" data-astro-cid-tgc5tww7>Home</a><a href="/about/" data-astro-cid-tgc5tww7>About</a><a href="/work/" data-astro-cid-tgc5tww7>Projects</a><a href="/blog/" data-astro-cid-tgc5tww7>Blog</a><a href="/tags/" data-astro-cid-tgc5tww7>Tags</a><a href="/contact/" data-astro-cid-tgc5tww7>Contact</a><a href="/terms/" data-astro-cid-tgc5tww7>Terms</a><a href="/privacy/" data-astro-cid-tgc5tww7>Privacy Policy</a><a href="/sitemap/" data-astro-cid-tgc5tww7>Sitemap</a></div>
+      </div>
+      <div data-astro-cid-tgc5tww7>
+        <div class="ss-footer-col-title">Studio & Profiles</div>
+        <div class="ss-footer-links" data-astro-cid-tgc5tww7>
+          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/rss.xml"  data-astro-cid-tgc5tww7>RSS Feed</a><a href="/contact/"  data-astro-cid-tgc5tww7>Book Discovery</a>
+          <a href="mailto:hello@starshift.tech" dir="ltr" class="mt-4 font-mono text-sm font-semibold text-zinc-900" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
+        </div>
+      </div>
+      <div data-astro-cid-tgc5tww7>
+        <div class="text-3xl font-display font-bold leading-tight text-zinc-900 lg:text-4xl" data-astro-cid-tgc5tww7>
+          <div data-astro-cid-tgc5tww7>Start a sprint</div>
+          <div data-astro-cid-tgc5tww7>with StarShift</div>
+        </div>
+        <form onsubmit="return window.__ssSubscribe(event,this,'en','/contact/');" data-astro-cid-x26uyuqm>
+          <div class="ss-newsletter-box" data-astro-cid-x26uyuqm>
+            <input type="email" name="email" autocomplete="email" required aria-label="Your work email" placeholder="Your work email" class="ss-newsletter-input" data-astro-cid-x26uyuqm>
+            <button type="submit" aria-label="Subscribe" class="ss-newsletter-btn" data-astro-cid-x26uyuqm>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.9999 11.9998C1.9999 12.552 2.44762 12.9997 2.9999 12.9997H18.9757C18.8901 13.148 18.7838 13.2876 18.657 13.4144L12.2931 19.7784C11.9025 20.1689 11.9025 20.8021 12.2931 21.1926C12.6836 21.5831 13.3168 21.5831 13.7073 21.1926L22.1926 12.7073C22.5831 12.3168 22.5831 11.6836 22.1926 11.2931L22.1924 11.293L13.7071 2.80767C13.3166 2.41715 12.6834 2.41715 12.2929 2.80767C11.9024 3.1982 11.9024 3.83136 12.2929 4.22189L18.657 10.586C18.7836 10.7126 18.8896 10.8518 18.9752 10.9998H2.9999C2.44762 10.9997 1.9999 11.4475 1.9999 11.9998Z" fill="currentColor"></path></svg>
+            </button>
+          </div>
+          <p class="ss-sub-status mt-2 font-mono text-xs text-emerald-700" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="ss-footer-bottom" data-astro-cid-tgc5tww7>
+      <img src="/assets/brand/starshift-wordmark-dark.webp" alt="StarShift" width="1000" height="263" loading="lazy" decoding="async" class="ss-footer-wordmark" data-astro-cid-tgc5tww7>
+      <div class="ss-footer-meta" data-astro-cid-tgc5tww7>
+        <div class="ss-footer-brand" data-astro-cid-tgc5tww7>
+          <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift S monogram" width="256" height="292" loading="lazy" decoding="async" class="ss-footer-mark" data-astro-cid-tgc5tww7>
+          <span data-astro-cid-tgc5tww7>© 2026 StarShift (starshift.tech). Engineered by Youssif Abdelfattah.</span>
+        </div>
+        <button id="go-top-button" aria-label="Go to Top" class="shrink-0 fill-transparent transition-colors duration-300 hover:fill-black hover:text-white" data-cursor-hover data-cursor-parallax data-astro-cid-tgc5tww7>
+          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" data-astro-cid-tgc5tww7><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15 12l-3-3m0 0l-3 3m3-3v6"></path></g></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+window.__ssSubscribe=async function(ev,form,lang,fallback){
+  ev.preventDefault();
+  var inp=form.querySelector('input[type=email]'), st=form.querySelector('.ss-sub-status');
+  var email=(inp&&inp.value||'').trim();
+  if(!email||email.indexOf('@')<1){if(st)st.textContent="Please enter a valid email address.";return false;}
+  try{
+    var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,lang:lang})});
+    var j=await r.json();
+    if(j&&j.mode==='not_configured'&&j.redirect){window.location.href=j.redirect;return false;}
+    if(r.ok&&j.ok){inp.value='';if(st)st.textContent="Subscribed! Check your inbox soon.";return false;}
+  }catch(e){}
+  window.location.href=fallback+'?email='+encodeURIComponent(email);
+  return false;
+};
+</script>
+<script type="module" src="/_astro/Footer.astro_astro_type_script_index_0_lang.CnNj6IRx.js"></script>
+<script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.qh3YZgbf.js"></script>
+</body></html>

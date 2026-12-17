@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="author" content="StarShift">
+<meta name="keywords" content="StarShift, starshift.tech, Youssif Abdelfattah, AI agents, MCP server, Next.js, FastAPI, Supabase RLS, AppSec, CodePulse, Voidex AI">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/pwa-64x64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="msapplication-TileColor" content="#05070B"><meta name="theme-color" content="#05070B">
+<link rel="alternate" hreflang="en" href="https://starshift.tech/blog/iot-akilli-kampus-2026/">
+<link rel="alternate" hreflang="ar" href="https://starshift.tech/ar/blog/iot-akilli-kampus-2026/">
+<link rel="alternate" hreflang="x-default" href="https://starshift.tech/blog/iot-akilli-kampus-2026/">
+<link rel="alternate" type="application/rss+xml" title="StarShift Engineering RSS" href="https://starshift.tech/rss.xml">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/Midnight.woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/brand/starshift-header-dark-1x.webp" imagesrcset="/assets/brand/starshift-header-dark-1x.webp 1x, /assets/brand/starshift-header-dark.webp 2x" imagesizes="196px">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap"></noscript>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+<script>
+const startingWith=(s,r)=>({name,value})=>({name:name.startsWith(s)?name.replace(s,r):name,value});
+document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapAttributes(startingWith("data-xon.",Alpine.prefixed("on:")));Alpine.mapAttributes(startingWith("data-xbind.",Alpine.prefixed("bind:")));});
+window.addEventListener("load",()=>{if("paintWorklet"in CSS){CSS.paintWorklet.addModule("https://www.unpkg.com/css-houdini-squircle@0.3.0/squircle.min.js").catch(()=>{});}});
+</script>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "StarShift", "url": "https://starshift.tech/", "logo": "https://starshift.tech/pwa-512x512.png", "founder": {"@type": "Person", "name": "Youssif Abdelfattah"}, "contactPoint": {"@type": "ContactPoint", "email": "hello@starshift.tech", "contactType": "Customer Service", "availableLanguage": ["English", "Arabic"]}, "sameAs": ["https://github.com/ymorningstar", "https://github.com/codepulse-oss", "https://www.instagram.com/starshift.tech/", "https://youssif.is-a.dev"], "description": "StarShift is a global software engineering studio led by Youssif Abdelfattah specializing in AI agents, formal AppSec verification, and full-stack SaaS platforms."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "StarShift", "url": "https://starshift.tech/"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "IoT and Smart Campus: How We Transform Schools in 2026", "description": "IoT smart campus transformation: facial recognition entry/exit, palm vein payment, energy monitoring, bus GPS tracking, hygiene sensors and IoT security architecture in education.", "datePublished": "2026-03-15T00:00:00.000Z", "dateModified": "2026-03-15T00:00:00.000Z", "image": "https://starshift.tech/assets/blog-archive/iot-smart-city.XFPrMfuw_RnmU1.webp", "author": {"@type": "Person", "name": "Youssif Abdelfattah"}, "publisher": {"@type": "Organization", "name": "StarShift", "logo": {"@type": "ImageObject", "url": "https://starshift.tech/pwa-512x512.png"}}, "mainEntityOfPage": "https://starshift.tech/blog/iot-akilli-kampus-2026/"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://starshift.tech/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://starshift.tech/blog/"}, {"@type": "ListItem", "position": 3, "name": "IoT and Smart Campus: How We Transform Schools in 2026", "item": "https://starshift.tech/blog/iot-akilli-kampus-2026/"}]}</script>
+<title>IoT and Smart Campus: How We Transform Schools in 2026 — StarShift</title>
+<meta name="description" content="IoT smart campus transformation: facial recognition entry/exit, palm vein payment, energy monitoring, bus GPS tracking, hygiene sensors and IoT security architecture in education.">
+<link rel="canonical" href="https://starshift.tech/blog/iot-akilli-kampus-2026/">
+<meta property="og:title" content="IoT and Smart Campus: How We Transform Schools in 2026 — StarShift">
+<meta property="og:description" content="IoT smart campus transformation: facial recognition entry/exit, palm vein payment, energy monitoring, bus GPS tracking, hygiene sensors and IoT security architecture in education.">
+<meta property="og:url" content="https://starshift.tech/blog/iot-akilli-kampus-2026/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://starshift.tech/images/meta/starshift_og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="StarShift Engineering Studio">
+<meta property="og:site_name" content="StarShift">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="publisher" content="StarShift">
+<meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate">
+<script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BScVxmeO.js"></script>
+<link rel="stylesheet" href="/_astro/_slug_.CyrQPc7M.css">
+
+</head><body class="bg-slate-50">
+<div class="texture-wrap" data-astro-cid-q2i7fl47><div class="texture-image" data-astro-cid-q2i7fl47></div></div>
+<header dir="ltr" data-astro-cid-ieyx6y3k>
+<a href="/" aria-label="StarShift" class="logo ss-header-logo" data-astro-cid-ieyx6y3k><img src="/assets/brand/starshift-header-dark-1x.webp" srcset="/assets/brand/starshift-header-dark-1x.webp 1x, /assets/brand/starshift-header-dark.webp 2x" sizes="196px" alt="StarShift" width="196" height="51" fetchpriority="high" decoding="async" class="ss-logo-img" data-astro-cid-mfljk7je></a>
+<div data-xdata="{ open: false }" class="navigation fixed right-0 top-0 z-50" data-xbind.class="{'w-full navbar-open': open}" data-astro-cid-ieyx6y3k>
+  <div class="ml-auto md:max-w-fit" data-xbind.class="{'w-full max-w-3xl': open, 'max-w-[12.5rem]': !open }" data-astro-cid-ieyx6y3k>
+    <div class="mx-auto w-full" data-astro-cid-ieyx6y3k>
+      <div class="shadow-thick resizable nav-container squircle relative mx-auto flex w-full flex-col justify-center bg-zinc-900 backdrop-blur-xl backdrop-filter md:flex-row-reverse" data-astro-cid-ieyx6y3k>
+        <div class="flex flex-row items-center justify-end md:hidden" data-astro-cid-ieyx6y3k>
+          <a href="/ar/blog/iot-akilli-kampus-2026/" data-astro-reload aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" data-xbind.class="{'hidden': open}" class="px-2.5 py-[0.4rem] font-mono text-xs font-semibold text-zinc-200 hover:text-white" data-astro-cid-ieyx6y3k>عربي</a>
+          <a class="px-2.5 py-[0.4rem]" href="/contact/" aria-label="Contact Page" data-astro-cid-ieyx6y3k>
+            <svg width="19" height="1em" class="text-white" data-xbind.class="{'hidden': open}" data-astro-cid-ieyx6y3k="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2M1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg>
+          </a>
+          <button data-xon.click="open = !open" data-xbind.style="{'padding-top': open ? '1rem' : '0.4rem'}" aria-label="Open navbar" class="inline-flex items-center justify-center px-3 py-[0.4rem] pr-4 text-white hover:text-blue-300 focus:text-white focus:outline-none" data-astro-cid-ieyx6y3k>
+            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" data-astro-cid-ieyx6y3k>
+              <path data-xbind.class="{'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+              <path data-xbind.class="{'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <nav dir="ltr" data-xbind.class="{'flex': open, 'hidden': !open}" class="hidden flex-grow flex-col justify-center py-12 md:flex md:py-0" data-astro-cid-ieyx6y3k>
+          <ul class="flex list-none flex-col items-end justify-center gap-2 px-2 text-center text-3xl md:flex-row md:items-center md:text-base" data-astro-cid-ieyx6y3k><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Home </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/about/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> About </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/work/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Projects </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/#services" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Services </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/blog/" class="inline-block cursor-pointer px-1 py-[0.33rem] active" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Blog </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/contact/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Contact </span></span></a></li><li class="ss-nav-lang-li" data-cursor-hover data-astro-cid-ieyx6y3k><a href="/ar/blog/iot-akilli-kampus-2026/" data-astro-reload aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> عربي </span></span></a></li></ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+<script type="module" src="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js"></script>
+<main data-astro-transition-scope="astro-5g5eesqo-2">
+<section>
+  <div class="mx-auto max-w-7xl px-8 py-12 md:px-12 lg:px-32 lg:py-32">
+    <div class="flex flex-col gap-6 pt-20">
+      <div class="flex md:justify-center">
+        <div class="inline-flex flex-col gap-4">
+          <div class="inline-flex items-center gap-4">
+            <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift" width="256" height="292" class="h-5 w-auto">
+            <div class="hidden h-1 w-20 bg-black md:block"></div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wide text-zinc-800">Written by: <a href="/about/" rel="author">StarShift</a> &middot; <time datetime="2026-03-15T00:00:00.000Z">Mar 15, 2026</time></span>
+          </div>
+          <h1 class="font-display text-4xl font-extrabold text-zinc-900 sm:text-5xl md:text-6xl lg:text-7xl leading-[1.15]">IoT and Smart Campus: How We Transform Schools in 2026</h1>
+        </div>
+      </div>
+      <p class="max-w-2xl text-base text-slate-700"><em>IoT smart campus transformation: facial recognition entry/exit, palm vein payment, energy monitoring, bus GPS tracking, hygiene sensors and IoT security architecture in education.</em></p>
+    </div>
+
+    <div class="mt-12 w-full justify-center">
+      <img src="/assets/blog-archive/iot-smart-city.XFPrMfuw_RnmU1.webp" alt="IoT and Smart Campus: How We Transform Schools in 2026" width="1024" height="1024" loading="eager" fetchpriority="high" decoding="async" class="mt-8 w-full rounded-lg object-cover shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-4 font-mono text-sm text-zinc-800">
+        <div class="flex flex-wrap items-center gap-1"><span class="py-3 font-semibold">TAGS:</span><ul class="flex flex-wrap justify-center"><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">iot</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">smart campus</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">facial recognition</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">sensor</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">edge ai</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">energy</a></li><li class="inline-flex items-center rounded-full px-1 py-2 font-medium uppercase tracking-widest"><a href="/tags/" class="text-zinc-800 hover:underline">2026</a></li></ul></div>
+        <span class="py-3">~7 MIN</span>
+      </div>
+
+      <article class="prose-styles mt-12">
+        <p>The smart campus concept aims to create a safe, efficient and transparent educational environment by transforming the physical infrastructure of educational institutions with IoT sensors, artificial intelligence and data analytics. By 2026, thousands of schools around the world have adopted smart campus technologies, and this trend is growing rapidly.</p>
+<h2 id="key-components-of-smart-campus">Key Components of Smart Campus</h2>
+<p>A smart campus is not a collection of independent technologies - it is an ecosystem that works integrated with each other, is managed through a common data platform and offers a holistic experience.</p>
+<p>The security layer ensures the physical safety of students and staff: entry-exit control, visitor management, camera systems and emergency protocols. The operational layer optimizes the daily work of the school administration: energy management, cleaning monitoring, maintenance planning. The education layer enriches the learning experience: smart classroom equipment, interactive displays, voice assistants. The communication layer ensures the flow of information in the school-parent-student triangle: mobile applications, push notifications, digital reporting.</p>
+<h2 id="biometric-entry-exit-systems">Biometric Entry-Exit Systems</h2>
+<p>The first line of school security is knowing exactly who is entering and exiting the building. Traditional methods, the security guard’s gaze, showing a student ID card, are inadequate and unreliable.</p>
+<p>Facial recognition technology is the most advanced form of biometric input-output. When a student or staff member approaches the turnstile or door, the camera recognizes their face and verifies their identity within milliseconds. Problems of forgetting a card, sharing a card or losing a card are completely eliminated.</p>
+<p>Edge AI processing is the most critical technical feature of these systems. Facial recognition analysis occurs on the device, image data is not sent to the cloud. This provides a great advantage both in terms of Regional Data Protection compliance and delay. Recognition time is under 200 milliseconds.</p>
+<p>Anti-spoofing technologies prevent deceiving the system with fake photos or videos. 3D depth detection, infrared scanning and liveness detection provide this protection.</p>
+<p>Parent notification integration is the bridge between the facial recognition system and the mobile application. Parents receive instant push notifications when the child enters or exits school. An automatic alert is triggered if there is no login at the expected time.</p>
+<h2 id="palm-payment-system">Palm Payment System</h2>
+<p>Biometric payment is an innovative solution that eliminates the use of cash and cards in canteen and cafe shopping. The palm vein pattern is unique to each individual and is considered more reliable than fingerprints.</p>
+<p>The working principle of the system is as follows: the student or staff brings his hand close to the reader, infrared sensors scan the palm vein pattern, the system verifies the identity and makes the payment from the digital wallet. The entire process is completed in under two seconds.</p>
+<p>Hygiene advantage is of great importance in the post-pandemic period. Contactless operation does not require a common touch surface. The risk of germs carried with cash is eliminated.</p>
+<p>Parental control is one of the most valuable features of this system. Parents can set a daily spending limit, restrict certain product categories (for example, a junk food ban), view each expenditure instantly, and review the weekly nutrition report via the mobile application.</p>
+<p>Balance management is completely digital. Parents load the balance online via credit card or money transfer. A low balance alert is sent automatically. With the automatic top-up option, automatic top-up can be made when the balance falls below a certain level.</p>
+<h2 id="energy-monitoring-and-optimization">Energy Monitoring and Optimization</h2>
+<p>School buildings are large energy consumers. Air conditioning, lighting, heating, computer laboratories and kitchen equipment constantly consume energy. Real-time monitoring and automation of energy consumption with IoT sensors provides significant savings.</p>
+<p>Smart lighting is controlled by motion sensors and ambient light sensors. Lights are turned off automatically in empty classrooms. When natural light is sufficient, artificial lighting is dimmed. Automatic brightness adjustment is made according to daylight.</p>
+<p>Smart HVAC (heating, ventilation, air conditioning) automatically adjusts based on room occupancy and outside weather conditions. In empty classrooms, the air conditioner switches to energy saving mode. As class time approaches, the classroom is brought to the desired temperature.</p>
+<p>The overall effect of these optimizations is remarkable. Annual energy savings in school buildings are reported to be between twenty and thirty percent. For a large school campus, this could mean savings of between sixty thousand and one hundred fifty thousand dollars per year.</p>
+<p>Carbon footprint reporting measures and visualizes the school’s environmental impact. This data can also be used for environmental awareness education, students learn about their school’s energy consumption and environmental impact with real data.</p>
+<h2 id="service-gps-tracking-system">Service GPS Tracking System</h2>
+<p>School buses are one of the biggest sources of concern for parents. Whether the child is on the shuttle, where the shuttle is located, estimated time of arrival, this information is critical for parents.</p>
+<p>Real-time map integration allows parents to see the current location of the service from the mobile application. ETA (Estimated Time of Arrival) calculation is updated dynamically, taking into account traffic conditions.</p>
+<p>The safe zone (geofencing) mechanism triggers an automatic alarm if the service goes outside the predefined route. Stops made outside the planned stops are reported.</p>
+<p>Speed ​​control warns both the driver and the school administration if the driver exceeds the specified speed limit. All speed violations are logged and shown in monthly reports.</p>
+<p>Boarding-disembarkation tracking records the point where each student gets on and off the bus using RFID or facial recognition. If the student gets off at the wrong stop, an automatic notification is sent.</p>
+<h2 id="hygiene-and-environmental-sensors">Hygiene and Environmental Sensors</h2>
+<p>Hygiene standards have risen permanently in the post-pandemic period. IoT sensors constantly monitor the hygiene and environmental conditions of the school environment.</p>
+<p>Air quality sensors measure CO2 levels, humidity, temperature, dust particles and volatile organic compounds. Ventilation is automatically activated when the CO2 level exceeds a certain threshold. Poor air quality directly affects student concentration,research shows that cognitive performance decreases by up to fifteen percent in a high CO2 environment.</p>
+<p>Disinfection tracking provides a digital checklist for the cleaning team. Each area (classroom, corridor, toilet, canteen) is confirmed by scanning the QR code after cleaning. An automatic alert is sent when the planned cleaning is not carried out.</p>
+<p>Noise level monitoring measures the sound level in classrooms and corridors. Excessive noise both reduces the quality of learning and affects hearing health in the long term. When the noise threshold is exceeded, a visual warning (light color change in the classroom) is activated.</p>
+<h2 id="iot-device-security">IoT Device Security</h2>
+<p>IoT devices create potential entry points for cyber attacks. Particularly in an educational environment, where children’s data is at stake, IoT security must be paramount.</p>
+<p>Network segmentation isolates IoT devices from the main school network. If an IoT device is compromised, the attacker will not be able to access the student database or administrative systems.</p>
+<p>Firmware encryption and secure boot prevent device manipulation. When the device is turned on, firmware integrity is verified and if any changes are detected, the device will not work.</p>
+<p>Over-the-air (OTA) updates enable security patches to be applied remotely and automatically. The school’s technical team does not need to physically access every device.</p>
+<h2 id="ipec-labs-smart-campus-solution">StarShift Smart Campus Solution</h2>
+<p>As StarShift, the IoT modules in our OmniNote & Enterprise Platforms, face recognition input-output, palm payment, energy monitoring, service GPS tracking and hygiene sensors, are an integrated and manageable implementation of all the technologies detailed above, adapted to the Bilingual EN/AR education sector. All IoT modules are controlled from a single management panel, data is analyzed and reported centrally. We are building MENA's most comprehensive education IoT platform with our seven-phase development plan.</p>
+      </article>
+    </div>
+
+    <div class="mt-20 border-t border-zinc-200 pt-14">
+      <h2 class="font-display text-2xl font-bold text-zinc-900 md:text-3xl">More Engineering Dispatches</h2>
+      <div class="mt-8 grid grid-cols-1 gap-10 md:grid-cols-2"><a href="/blog/zero-hallucination-duckdb-rag/" title="Zero-Hallucination Math in RAG: Separating DuckDB SQL from Vector Search" class="group" data-astro-cid-lxd3lqjs><article class="relative flex h-full flex-1 flex-col overflow-hidden rounded-lg" data-astro-cid-lxd3lqjs><div class="article-overlay relative block w-full overflow-hidden lg:col-span-2 article-gradient-overlay" data-astro-cid-lxd3lqjs><img src="/assets/blog-archive/data-analytics.Bx4VPYda_sBYei.webp" alt="Zero-Hallucination Math in RAG: Separating DuckDB SQL from Vector Search" width="1024" height="1024" loading="lazy" decoding="async" class="relative aspect-[384/246] h-full w-full bg-center object-cover" data-astro-cid-lxd3lqjs="true"></div><div class="flex w-full flex-1 flex-col items-start justify-between pt-4 text-zinc-900 md:p-2 md:pt-6" data-astro-cid-lxd3lqjs><div class="w-full" data-astro-cid-lxd3lqjs><div data-astro-cid-lxd3lqjs><p class="font-mono text-lg font-medium uppercase tracking-wide text-zinc-900 lg:text-xl" data-astro-cid-lxd3lqjs>Zero-Hallucination Math in RAG: Separating DuckDB SQL from Vector Search</p></div><p class="mt-2 line-clamp-3 text-base text-slate-700" data-astro-cid-lxd3lqjs>Stop asking LLMs to sum CSV rows from top-k vector chunks. Route numeric questions to embedded DuckDB SQL and keep text synthesis anchored to verified page citations.</p></div><footer data-astro-cid-lxd3lqjs><div class="mt-6 inline-flex items-center gap-1.5" data-astro-cid-lxd3lqjs><p class="text-xs font-semibold text-slate-900" data-astro-cid-lxd3lqjs>StarShift</p><span aria-hidden="true" class="text-slate-600" data-astro-cid-lxd3lqjs>&middot;</span><div class="flex items-center gap-1.5 text-xs text-slate-700" data-astro-cid-lxd3lqjs><time datetime="2026-12-08T09:00:00.000Z" data-astro-cid-lxd3lqjs>Dec 8, 2026</time><span aria-hidden="true" data-astro-cid-lxd3lqjs>&middot;</span><span>~6 MIN</span></div></div></footer></div></article></a><a href="/blog/ai-native-saas-architecture-2026/" title="AI-Native SaaS Architecture: Multi-Tenancy, Supabase RLS &amp; 65-Provider BYOK Routing" class="group" data-astro-cid-lxd3lqjs><article class="relative flex h-full flex-1 flex-col overflow-hidden rounded-lg" data-astro-cid-lxd3lqjs><div class="article-overlay relative block w-full overflow-hidden lg:col-span-2 article-gradient-overlay" data-astro-cid-lxd3lqjs><img src="/assets/blog-archive/cloud-computing.CDVQlAeL_1gwkd8.webp" alt="AI-Native SaaS Architecture: Multi-Tenancy, Supabase RLS &amp; 65-Provider BYOK Routing" width="1024" height="1024" loading="lazy" decoding="async" class="relative aspect-[384/246] h-full w-full bg-center object-cover" data-astro-cid-lxd3lqjs="true"></div><div class="flex w-full flex-1 flex-col items-start justify-between pt-4 text-zinc-900 md:p-2 md:pt-6" data-astro-cid-lxd3lqjs><div class="w-full" data-astro-cid-lxd3lqjs><div data-astro-cid-lxd3lqjs><p class="font-mono text-lg font-medium uppercase tracking-wide text-zinc-900 lg:text-xl" data-astro-cid-lxd3lqjs>AI-Native SaaS Architecture: Multi-Tenancy, Supabase RLS &amp; 65-Provider BYOK Routing</p></div><p class="mt-2 line-clamp-3 text-base text-slate-700" data-astro-cid-lxd3lqjs>Architectural blueprints behind scaling Voidex AI to 150+ active storefronts: tenant isolation in PostgreSQL, WebAuthn Passkeys, and zero-leak encrypted vaults.</p></div><footer data-astro-cid-lxd3lqjs><div class="mt-6 inline-flex items-center gap-1.5" data-astro-cid-lxd3lqjs><p class="text-xs font-semibold text-slate-900" data-astro-cid-lxd3lqjs>StarShift</p><span aria-hidden="true" class="text-slate-600" data-astro-cid-lxd3lqjs>&middot;</span><div class="flex items-center gap-1.5 text-xs text-slate-700" data-astro-cid-lxd3lqjs><time datetime="2026-12-06T09:00:00.000Z" data-astro-cid-lxd3lqjs>Dec 6, 2026</time><span aria-hidden="true" data-astro-cid-lxd3lqjs>&middot;</span><span>~5 MIN</span></div></div></footer></div></article></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-black text-white">
+  <div class="mx-auto max-w-7xl px-8 py-12 md:px-12 lg:px-32 lg:py-24">
+    <div class="flex flex-col items-center justify-center gap-10 p-8 text-center lg:p-20">
+      <p class="mt-8 font-display text-4xl font-semibold text-white md:text-6xl lg:text-8xl">Subscribe to our newsletter!</p>
+      <div class="relative mt-8 h-20 w-full max-w-[30rem] leading-6 lg:max-w-[35rem]" data-astro-cid-x26uyuqm>
+        <div class="origin-left-center squircle-bg-light absolute h-full w-full scale-100 transform rounded-xl bg-slate-200" data-astro-cid-x26uyuqm></div>
+        <form onsubmit="return window.__ssSubscribe(event,this,'en','/contact/');" class="h-full" data-astro-cid-x26uyuqm>
+          <input type="email" name="email" autocomplete="email" required aria-label="Your email" placeholder="Your email" class="pointer-events-auto relative m-0 h-full w-full cursor-text border-0 bg-transparent pl-5 pr-14 py-2 text-xl font-normal not-italic text-black outline-none placeholder:text-zinc-500 focus:ring-transparent" data-astro-cid-x26uyuqm>
+          <button type="submit" aria-label="Send newsletter form button" class="pointer-events-auto absolute right-5 top-1/2 m-0 inline-block h-8 w-8 -translate-y-1/2 scale-100 transform cursor-pointer bg-transparent p-0 text-center font-normal normal-case not-italic" data-astro-cid-x26uyuqm>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-astro-cid-x26uyuqm><path fill-rule="evenodd" clip-rule="evenodd" d="M1.9999 11.9998C1.9999 12.552 2.44762 12.9997 2.9999 12.9997H18.9757C18.8901 13.148 18.7838 13.2876 18.657 13.4144L12.2931 19.7784C11.9025 20.1689 11.9025 20.8021 12.2931 21.1926C12.6836 21.5831 13.3168 21.5831 13.7073 21.1926L22.1926 12.7073C22.5831 12.3168 22.5831 11.6836 22.1926 11.2931L22.1924 11.293L13.7071 2.80767C13.3166 2.41715 12.6834 2.41715 12.2929 2.80767C11.9024 3.1982 11.9024 3.83136 12.2929 4.22189L18.657 10.586C18.7836 10.7126 18.8896 10.8518 18.9752 10.9998H2.9999C2.44762 10.9997 1.9999 11.4475 1.9999 11.9998Z" fill="black" data-astro-cid-x26uyuqm></path></svg>
+          </button>
+          <p class="ss-sub-status mt-3 font-mono text-xs text-emerald-400" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section></main>
+<footer data-astro-cid-tgc5tww7>
+  <div class="mx-auto max-w-7xl w-full flex flex-col gap-12" data-astro-cid-tgc5tww7>
+    <div class="ss-footer-grid" data-astro-cid-tgc5tww7>
+      <div data-astro-cid-tgc5tww7>
+        <div class="ss-footer-col-title">Navigation</div>
+        <div class="ss-footer-links" data-astro-cid-tgc5tww7><a href="/" data-astro-cid-tgc5tww7>Home</a><a href="/about/" data-astro-cid-tgc5tww7>About</a><a href="/work/" data-astro-cid-tgc5tww7>Projects</a><a href="/blog/" data-astro-cid-tgc5tww7>Blog</a><a href="/tags/" data-astro-cid-tgc5tww7>Tags</a><a href="/contact/" data-astro-cid-tgc5tww7>Contact</a><a href="/terms/" data-astro-cid-tgc5tww7>Terms</a><a href="/privacy/" data-astro-cid-tgc5tww7>Privacy Policy</a><a href="/sitemap/" data-astro-cid-tgc5tww7>Sitemap</a></div>
+      </div>
+      <div data-astro-cid-tgc5tww7>
+        <div class="ss-footer-col-title">Studio & Profiles</div>
+        <div class="ss-footer-links" data-astro-cid-tgc5tww7>
+          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/rss.xml"  data-astro-cid-tgc5tww7>RSS Feed</a><a href="/contact/"  data-astro-cid-tgc5tww7>Book Discovery</a>
+          <a href="mailto:hello@starshift.tech" dir="ltr" class="mt-4 font-mono text-sm font-semibold text-zinc-900" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
+        </div>
+      </div>
+      <div data-astro-cid-tgc5tww7>
+        <div class="text-3xl font-display font-bold leading-tight text-zinc-900 lg:text-4xl" data-astro-cid-tgc5tww7>
+          <div data-astro-cid-tgc5tww7>Start a sprint</div>
+          <div data-astro-cid-tgc5tww7>with StarShift</div>
+        </div>
+        <form onsubmit="return window.__ssSubscribe(event,this,'en','/contact/');" data-astro-cid-x26uyuqm>
+          <div class="ss-newsletter-box" data-astro-cid-x26uyuqm>
+            <input type="email" name="email" autocomplete="email" required aria-label="Your work email" placeholder="Your work email" class="ss-newsletter-input" data-astro-cid-x26uyuqm>
+            <button type="submit" aria-label="Subscribe" class="ss-newsletter-btn" data-astro-cid-x26uyuqm>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.9999 11.9998C1.9999 12.552 2.44762 12.9997 2.9999 12.9997H18.9757C18.8901 13.148 18.7838 13.2876 18.657 13.4144L12.2931 19.7784C11.9025 20.1689 11.9025 20.8021 12.2931 21.1926C12.6836 21.5831 13.3168 21.5831 13.7073 21.1926L22.1926 12.7073C22.5831 12.3168 22.5831 11.6836 22.1926 11.2931L22.1924 11.293L13.7071 2.80767C13.3166 2.41715 12.6834 2.41715 12.2929 2.80767C11.9024 3.1982 11.9024 3.83136 12.2929 4.22189L18.657 10.586C18.7836 10.7126 18.8896 10.8518 18.9752 10.9998H2.9999C2.44762 10.9997 1.9999 11.4475 1.9999 11.9998Z" fill="currentColor"></path></svg>
+            </button>
+          </div>
+          <p class="ss-sub-status mt-2 font-mono text-xs text-emerald-700" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="ss-footer-bottom" data-astro-cid-tgc5tww7>
+      <img src="/assets/brand/starshift-wordmark-dark.webp" alt="StarShift" width="1000" height="263" loading="lazy" decoding="async" class="ss-footer-wordmark" data-astro-cid-tgc5tww7>
+      <div class="ss-footer-meta" data-astro-cid-tgc5tww7>
+        <div class="ss-footer-brand" data-astro-cid-tgc5tww7>
+          <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift S monogram" width="256" height="292" loading="lazy" decoding="async" class="ss-footer-mark" data-astro-cid-tgc5tww7>
+          <span data-astro-cid-tgc5tww7>© 2026 StarShift (starshift.tech). Engineered by Youssif Abdelfattah.</span>
+        </div>
+        <button id="go-top-button" aria-label="Go to Top" class="shrink-0 fill-transparent transition-colors duration-300 hover:fill-black hover:text-white" data-cursor-hover data-cursor-parallax data-astro-cid-tgc5tww7>
+          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" data-astro-cid-tgc5tww7><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15 12l-3-3m0 0l-3 3m3-3v6"></path></g></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</footer>
+<script>
+window.__ssSubscribe=async function(ev,form,lang,fallback){
+  ev.preventDefault();
+  var inp=form.querySelector('input[type=email]'), st=form.querySelector('.ss-sub-status');
+  var email=(inp&&inp.value||'').trim();
+  if(!email||email.indexOf('@')<1){if(st)st.textContent="Please enter a valid email address.";return false;}
+  try{
+    var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,lang:lang})});
+    var j=await r.json();
+    if(j&&j.mode==='not_configured'&&j.redirect){window.location.href=j.redirect;return false;}
+    if(r.ok&&j.ok){inp.value='';if(st)st.textContent="Subscribed! Check your inbox soon.";return false;}
+  }catch(e){}
+  window.location.href=fallback+'?email='+encodeURIComponent(email);
+  return false;
+};
+</script>
+<script type="module" src="/_astro/Footer.astro_astro_type_script_index_0_lang.CnNj6IRx.js"></script>
+<script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.qh3YZgbf.js"></script>
+</body></html>
