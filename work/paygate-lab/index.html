@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="author" content="StarShift">
+<meta name="keywords" content="StarShift, starshift.tech, Youssif Abdelfattah, AI agents, MCP server, Next.js, FastAPI, Supabase RLS, AppSec, CodePulse, Voidex AI">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/pwa-64x64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="msapplication-TileColor" content="#05070B"><meta name="theme-color" content="#05070B">
+<link rel="alternate" hreflang="en" href="https://starshift.tech/work/paygate-lab/">
+<link rel="alternate" hreflang="ar" href="https://starshift.tech/ar/work/paygate-lab/">
+<link rel="alternate" hreflang="x-default" href="https://starshift.tech/work/paygate-lab/">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/Midnight.woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/brand/starshift-header-dark.webp">
+<link rel="preconnect" href="https://api.github.com" crossorigin>
+<link rel="preconnect" href="https://rsms.me/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
+<script>
+const startingWith=(s,r)=>({name,value})=>({name:name.startsWith(s)?name.replace(s,r):name,value});
+document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapAttributes(startingWith("data-xon.",Alpine.prefixed("on:")));Alpine.mapAttributes(startingWith("data-xbind.",Alpine.prefixed("bind:")));});
+</script>
+<script>if("paintWorklet"in CSS){CSS.paintWorklet.addModule("https://www.unpkg.com/css-houdini-squircle@0.3.0/squircle.min.js");}</script>
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "StarShift", "url": "https://starshift.tech/", "logo": "https://starshift.tech/pwa-512x512.png", "founder": {"@type": "Person", "name": "Youssif Abdelfattah"}, "contactPoint": {"@type": "ContactPoint", "email": "hello@starshift.tech", "contactType": "Customer Service"}, "sameAs": ["https://github.com/ymorningstar", "https://youssif.is-a.dev"], "description": "StarShift is a global software engineering studio led by Youssif Abdelfattah specializing in AI agents, formal AppSec verification, and full-stack SaaS platforms."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "StarShift", "url": "https://starshift.tech/"}</script>
+<title>PayGate Lab: Webhook Chaos &amp; Ledger — StarShift</title>
+<meta name="description" content="Deterministic payment webhook verifier, SQLite WAL idempotency ledger, and fault-injection chaos lab proving zero double-charges under retries and replays.">
+<link rel="canonical" href="https://starshift.tech/work/paygate-lab/">
+<meta property="og:title" content="PayGate Lab: Webhook Chaos &amp; Ledger — StarShift">
+<meta property="og:description" content="Deterministic payment webhook verifier, SQLite WAL idempotency ledger, and fault-injection chaos lab proving zero double-charges under retries and replays.">
+<meta property="og:url" content="https://starshift.tech/work/paygate-lab/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://starshift.tech/images/meta/starshift_og.png">
+<meta property="og:site_name" content="StarShift">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="publisher" content="StarShift">
+<meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate">
+<script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BScVxmeO.js"></script>
+<link rel="stylesheet" href="/_astro/_slug_.CyrQPc7M.css">
+
+</head><body class="bg-slate-50">
+<div class="texture-wrap" data-astro-cid-q2i7fl47><div class="texture-image" data-astro-cid-q2i7fl47></div></div>
+<header dir="ltr" data-astro-cid-ieyx6y3k>
+<a href="/" aria-label="StarShift" class="logo absolute left-0 top-0 z-50 flex h-[4.5rem] items-center md:h-[5.9rem]" data-astro-cid-ieyx6y3k><div class="starshift-logo-wrapper flex items-center" data-astro-cid-mfljk7je><img src="/assets/brand/starshift-header-dark.webp" alt="StarShift" width="420" height="110" fetchpriority="high" decoding="async" class="h-7 w-auto md:h-9 object-contain" data-astro-cid-mfljk7je></div></a>
+<div data-xdata="{ open: false }" class="navigation fixed right-0 top-0 z-50" data-xbind.class="{'w-full navbar-open': open}" data-astro-cid-ieyx6y3k>
+  <div class="ml-auto flex items-start justify-end gap-2" data-astro-cid-ieyx6y3k>
+    <a id="ss-lang-switch" href="/ar/work/paygate-lab/" aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" data-xbind.class="{'hidden': open}" class="shadow-thick squircle inline-flex h-[2.25rem] md:h-[2.45rem] shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 font-mono text-xs text-zinc-300 backdrop-blur-xl backdrop-filter transition hover:bg-zinc-800 hover:text-white" data-cursor-hover data-astro-cid-ieyx6y3k>
+      <span class="font-bold text-white">EN</span><span class="opacity-35">/</span><span class="opacity-65">عربي</span>
+    </a>
+    <div class="md:max-w-fit" data-xbind.class="{'w-full max-w-3xl': open, 'max-w-[10rem]': !open }" data-astro-cid-ieyx6y3k>
+      <div class="mx-auto w-full" data-astro-cid-ieyx6y3k>
+        <div class="shadow-thick resizable nav-container squircle relative mx-auto flex w-full flex-col justify-center bg-zinc-900 backdrop-blur-xl backdrop-filter md:flex-row-reverse" data-astro-cid-ieyx6y3k>
+          <div class="flex flex-row items-center justify-end md:hidden" data-astro-cid-ieyx6y3k>
+            <a class="px-3 py-[0.4rem] pl-4" href="/contact/" aria-label="Contact Page" data-astro-cid-ieyx6y3k>
+              <svg width="20" height="1em" class="text-white" data-xbind.class="{'hidden': open}" data-astro-cid-ieyx6y3k="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2M1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg>
+            </a>
+            <button data-xon.click="open = !open" data-xbind.style="{'padding-top': open ? '1rem' : '0.4rem'}" aria-label="Open navbar" class="inline-flex items-center justify-center px-3 py-[0.4rem] pr-4 text-white hover:text-blue-300 focus:text-white focus:outline-none" data-astro-cid-ieyx6y3k>
+              <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" data-astro-cid-ieyx6y3k>
+                <path data-xbind.class="{'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                <path data-xbind.class="{'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          <nav dir="ltr" data-xbind.class="{'flex': open, 'hidden': !open}" class="hidden flex-grow flex-col justify-center py-12 md:flex md:py-0" data-astro-cid-ieyx6y3k>
+            <ul class="flex list-none flex-col items-end justify-center gap-2 px-2 text-center text-3xl md:flex-row md:items-center md:text-base" data-astro-cid-ieyx6y3k><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Home </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/about/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> About </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/work/" class="inline-block cursor-pointer px-1 py-[0.33rem] active" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Projects </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/#services" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Services </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/blog/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Blog </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/contact/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Contact </span></span></a></li></ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+<script type="module" src="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js"></script>
+<main data-astro-transition-scope="astro-5g5eesqo-2">
+<section>
+  <div class="mx-auto max-w-7xl px-8 py-12 md:px-12 lg:px-32 lg:py-32">
+    <div class="flex flex-col gap-6 pt-20">
+      <div class="flex md:justify-center">
+        <div class="inline-flex flex-col gap-4">
+          <div class="inline-flex items-center gap-3">
+            <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift" width="256" height="292" class="h-5 w-auto">
+            <div class="hidden h-1 w-16 bg-black md:block"></div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wide">Engineered by <a href="/about/" rel="author">StarShift</a> · Dec 2026</span>
+          </div>
+          <h1 class="font-display text-4xl font-extrabold sm:text-5xl md:text-6xl lg:text-7xl">PayGate Lab: Idempotent Payment &amp; Webhook Chaos Engine</h1>
+        </div>
+      </div>
+      <p class="max-w-2xl text-base text-slate-600"><em>Deterministic payment webhook verifier, SQLite WAL idempotency ledger, and fault-injection chaos lab proving zero double-charges under retries and replays.</em></p>
+      <div class="flex flex-wrap gap-4 pt-2">
+        <a href="https://github.com/ymorningstar/paygate-lab" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 font-mono text-sm font-semibold text-white hover:bg-zinc-800">Inspect Source / Repo &rarr;</a>
+        <a href="/contact/?project=paygate-lab" class="inline-flex items-center gap-2 rounded-lg border border-zinc-900 px-5 py-2.5 font-mono text-sm font-semibold text-zinc-900 hover:bg-zinc-900 hover:text-white">Build Similar System</a>
+      </div>
+    </div>
+
+    <div class="mt-12 w-full justify-center">
+      <img src="/assets/work/04_paygate_webhook_lab.webp" alt="PayGate Lab: Webhook Chaos &amp; Ledger" width="1400" height="788" loading="eager" fetchpriority="high" decoding="async" class="mt-8 w-full rounded-lg object-cover shadow-xl">
+      <div class="flex justify-between px-2 pt-4 font-mono text-sm">
+        <div class="flex flex-wrap gap-1"><span class="py-3">TAGS:</span><ul class="flex flex-wrap justify-center"><li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest"><a href="/tags/">Python</a></li><li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest"><a href="/tags/">FastAPI</a></li><li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest"><a href="/tags/">SQLite WAL</a></li><li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest"><a href="/tags/">HMAC-SHA256</a></li><li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest"><a href="/tags/">Fintech</a></li><li class="inline-flex items-center rounded-full px-1 py-3 font-medium uppercase tracking-widest"><a href="/tags/">Stripe</a></li></ul></div>
+        <span class="py-3">~3 MIN</span>
+      </div>
+
+      <div class="prose-styles mt-12">
+        <h2>About the System</h2>
+        <p>Payment gateway bugs rarely show up on happy paths—they happen when webhooks arrive twice, out of order, during a key rotation, or with spoofed signatures.</p><p>PayGate Lab models and verifies financial webhook resilience using constant-time HMAC-SHA256 verification over exact raw request bytes, strict replay-timestamp windows, and atomic SQLite WAL idempotency locks.</p><p>Its chaos runner fires clean, chaotic, lossy, and tampered scenarios with 6 invariant fuzzers proving integer minor-unit balances never drift.</p>
+        <h2>Key Capabilities</h2>
+        <ul><li><strong>Raw-Body HMAC Verification:</strong> Constant-time signature checks supporting dual-key secret rotation and replay window enforcement.</li><li><strong>Atomic Idempotency Ledger:</strong> SQLite WAL transaction locks guarantee duplicate deliveries never double-credit or over-refund.</li><li><strong>Deterministic Chaos Suite:</strong> Simulates network drops, out-of-order refunds, and forged payloads with automated invariant assertions.</li><li><strong>CLI &amp; FastAPI Reference:</strong> Drop-in FastAPI endpoint templates plus a standalone CLI binary for CI regression gates.</li></ul>
+        <h2>Technology &amp; Architecture</h2>
+        <ul><li><strong>Core:</strong> Python + FastAPI + SQLite WAL atomic ledger.</li><li><strong>Verification:</strong> 6 property-based invariant fuzzers validating balance conservation.</li><li><strong>Targets:</strong> Compatible with Stripe, Paymob, Paddle, and custom HMAC webhook providers.</li></ul>
+        <h2>Visual Previews</h2>
+        <img src="/assets/work/04_paygate_webhook_lab.webp" alt="PayGate Lab: Webhook Chaos &amp; Ledger preview" width="1400" height="788" loading="lazy" decoding="async" class="rounded-lg my-6 w-full object-cover">
+      </div>
+    </div>
+  </div>
+</section>
+<section class="bg-black text-white">
+  <div class="mx-auto max-w-7xl px-8 py-20 md:px-12 lg:px-32 text-center">
+    <p class="font-mono text-xs uppercase tracking-widest text-emerald-400">NEXT STEP</p>
+    <h2 class="mt-4 font-display text-4xl font-bold md:text-6xl">Need architecture like this shipped?</h2>
+    <div class="mt-8 flex justify-center gap-4">
+      <a href="/contact/" class="rounded-lg bg-white px-6 py-3 font-mono text-sm font-bold text-black hover:bg-zinc-200">Scope Your Build &rarr;</a>
+      <a href="/work/" class="rounded-lg border border-zinc-700 px-6 py-3 font-mono text-sm text-white hover:border-white">All Case Studies</a>
+    </div>
+  </div>
+</section></main>
+<footer class="section min-h-screen gap-y-10 py-3 lg:gap-y-32" data-astro-cid-tgc5tww7>
+  <div class="relative flex-grow" data-astro-cid-tgc5tww7></div>
+  <div class="relative grid grid-cols-6 gap-y-20 lg:grid-cols-12 lg:text-xl" data-astro-cid-tgc5tww7>
+    <div class="col-span-6 col-start-1 grid grid-cols-6 gap-6 lg:col-span-8" data-astro-cid-tgc5tww7>
+      <div class="col-span-2 col-start-4 flex flex-col gap-2 lg:col-span-3" data-astro-cid-tgc5tww7>
+        <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/contact/"  data-astro-cid-tgc5tww7>Book Discovery</a>
+      </div>
+      <div class="col-span-3 row-start-1 lg:col-span-2 lg:col-start-4 lg:row-start-auto" data-astro-cid-tgc5tww7>
+        <div class="flex flex-col gap-2" data-astro-cid-tgc5tww7><a href="/" data-astro-cid-tgc5tww7>Home</a><a href="/about/" data-astro-cid-tgc5tww7>About</a><a href="/work/" data-astro-cid-tgc5tww7>Projects</a><a href="/blog/" data-astro-cid-tgc5tww7>Blog</a><a href="/tags/" data-astro-cid-tgc5tww7>Tags</a><a href="/contact/" data-astro-cid-tgc5tww7>Contact</a><a href="/terms/" data-astro-cid-tgc5tww7>Terms</a><a href="/privacy/" data-astro-cid-tgc5tww7>Privacy Policy</a><a href="/sitemap/" data-astro-cid-tgc5tww7>Sitemap</a></div>
+      </div>
+      <div class="col-span-3 mt-10 lg:col-start-4" data-astro-cid-tgc5tww7>
+        <div class="relative mt-1 flex h-8 flex-col overflow-hidden" data-astro-cid-tgc5tww7>
+          <a href="mailto:hello@starshift.tech" dir="ltr" class="block cursor-pointer overflow-hidden" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-span-6 row-start-1 text-4xl leading-tight lg:col-span-4 lg:row-start-auto lg:text-5xl" data-astro-cid-tgc5tww7>
+      <div data-astro-cid-tgc5tww7>Start a sprint</div>
+      <div data-astro-cid-tgc5tww7>with StarShift</div>
+      <div class="relative mt-8 h-20 max-w-[30rem] leading-6 lg:max-w-[35rem]" data-astro-cid-x26uyuqm>
+        <div class="origin-left-center squircle-bg-light absolute h-full w-full scale-100 transform rounded-xl bg-slate-200" data-astro-cid-x26uyuqm></div>
+        <form onsubmit="return window.__ssSubscribe(event,this,'en','/contact/');" class="h-full" data-astro-cid-x26uyuqm>
+          <input type="email" name="email" autocomplete="email" required aria-label="Your work email" placeholder="Your work email" class="pointer-events-auto relative m-0 h-full w-full cursor-text border-0 bg-transparent pl-5 pr-14 py-2 text-xl font-normal not-italic outline-none placeholder:text-gray-400 focus:ring-transparent" data-astro-cid-x26uyuqm>
+          <button type="submit" aria-label="Subscribe" class="pointer-events-auto absolute right-5 top-1/2 m-0 inline-block h-8 w-8 -translate-y-1/2 scale-100 transform cursor-pointer bg-transparent p-0 text-center font-normal normal-case not-italic" data-astro-cid-x26uyuqm>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-astro-cid-x26uyuqm><path fill-rule="evenodd" clip-rule="evenodd" d="M1.9999 11.9998C1.9999 12.552 2.44762 12.9997 2.9999 12.9997H18.9757C18.8901 13.148 18.7838 13.2876 18.657 13.4144L12.2931 19.7784C11.9025 20.1689 11.9025 20.8021 12.2931 21.1926C12.6836 21.5831 13.3168 21.5831 13.7073 21.1926L22.1926 12.7073C22.5831 12.3168 22.5831 11.6836 22.1926 11.2931L22.1924 11.293L13.7071 2.80767C13.3166 2.41715 12.6834 2.41715 12.2929 2.80767C11.9024 3.1982 11.9024 3.83136 12.2929 4.22189L18.657 10.586C18.7836 10.7126 18.8896 10.8518 18.9752 10.9998H2.9999C2.44762 10.9997 1.9999 11.4475 1.9999 11.9998Z" fill="black"></path></svg>
+          </button>
+        </form>
+        <p class="ss-sub-status mt-2 font-mono text-xs text-emerald-700" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <div class="relative mt-4 flex w-full flex-col items-center justify-between gap-y-4 border-t border-zinc-200/30 pt-4 text-sm lg:flex-row lg:items-end lg:text-xl lg:font-normal" data-astro-cid-tgc5tww7>
+    <div class="flex w-full flex-col items-center lg:items-start" data-astro-cid-tgc5tww7>
+      <div class="w-full mt-2 overflow-hidden flex justify-center py-2" data-astro-cid-tgc5tww7>
+        <img src="/assets/brand/starshift-wordmark-dark.webp" alt="StarShift" width="1000" height="263" loading="lazy" decoding="async" class="w-full max-w-5xl h-auto object-contain mx-auto" data-astro-cid-tgc5tww7>
+      </div>
+      <div class="text-zinc-500 mt-8 text-base flex w-full items-center justify-center lg:justify-between gap-3 px-4" data-astro-cid-tgc5tww7>
+        <div class="inline-flex items-center gap-3" data-astro-cid-tgc5tww7>
+          <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift S monogram" width="256" height="292" loading="lazy" decoding="async" class="h-6 w-auto shrink-0" data-astro-cid-tgc5tww7>
+          <span data-astro-cid-tgc5tww7>© 2026 StarShift (starshift.tech). Engineered by Youssif Abdelfattah.</span>
+        </div>
+      </div>
+    </div>
+    <button id="go-top-button" aria-label="Go to Top" class="fill-transparent transition-colors duration-300 hover:fill-black hover:text-white" data-cursor-hover data-cursor-parallax data-astro-cid-tgc5tww7>
+      <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" data-astro-cid-tgc5tww7><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15 12l-3-3m0 0l-3 3m3-3v6"></path></g></svg>
+    </button>
+  </div>
+</footer>
+<script>
+window.__ssSubscribe=async function(ev,form,lang,fallback){
+  ev.preventDefault();
+  var inp=form.querySelector('input[type=email]'), st=form.parentElement.querySelector('.ss-sub-status');
+  var email=(inp&&inp.value||'').trim();
+  if(!email||email.indexOf('@')<1){if(st)st.textContent="Please enter a valid email address.";return false;}
+  try{
+    var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,lang:lang})});
+    var j=await r.json();
+    if(j&&j.mode==='not_configured'&&j.redirect){window.location.href=j.redirect;return false;}
+    if(r.ok&&j.ok){inp.value='';if(st)st.textContent="Subscribed! Check your inbox soon.";return false;}
+  }catch(e){}
+  window.location.href=fallback+'?email='+encodeURIComponent(email);
+  return false;
+};
+</script>
+<script type="module" src="/_astro/Footer.astro_astro_type_script_index_0_lang.CnNj6IRx.js"></script>
+<script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.qh3YZgbf.js"></script>
+</body></html>

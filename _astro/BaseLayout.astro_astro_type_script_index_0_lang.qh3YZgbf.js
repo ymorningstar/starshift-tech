@@ -1,0 +1,1 @@
+import{g as o}from"./index.CQpRpYNk.js";import{S as e}from"./ScrollTrigger.CezCZ8EY.js";o.registerPlugin(e);typeof window<"u"&&(window.history.scrollRestoration="manual",e.clearScrollMemory("manual"),document.addEventListener("astro:before-swap",()=>{e.getAll().forEach(r=>r.kill())}),document.addEventListener("astro:page-load",()=>{e.refresh()}));

@@ -1,0 +1,1 @@
+import{g as o}from"./index.CQpRpYNk.js";import{S as n}from"./ScrollToPlugin.B1gEB020.js";o.registerPlugin(n);function e(){var t=document.getElementById("go-top-button");t&&t.addEventListener("click",function(){o.to(window,{duration:.5,scrollTo:0})})}document.removeEventListener("astro:page-load",e);document.addEventListener("astro:page-load",e);

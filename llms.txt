@@ -1,0 +1,19 @@
+# StarShift (starshift.tech)
+> Engineering studio led by Youssif Abdelfattah building autonomous AI agents, formal AppSec verification tools, and full-stack SaaS platforms. Available in English (/) and Arabic (/ar/).
+
+## Core Pages (English & Arabic)
+- [Home](https://starshift.tech/) | [الرئيسية](https://starshift.tech/ar/)
+- [About](https://starshift.tech/about/) | [من نحن](https://starshift.tech/ar/about/)
+- [Projects](https://starshift.tech/work/) | [المشاريع](https://starshift.tech/ar/work/)
+- [Contact](https://starshift.tech/contact/) | [تواصل](https://starshift.tech/ar/contact/)
+
+## Shipped Case Studies
+- [CodePulse: AI Code & AppSec Auditor](https://starshift.tech/work/codepulse/): Local-first static analysis & formal-verification engine combining 36 Tree-sitter WASM grammars, Z3 SMT proofs, and 57 MCP tools—reaching 2,000+ downloads and 98.9% F1.
+- [Voidex AI: Multi-Merchant Fintech SaaS](https://starshift.tech/work/voidex-ai/): Zero-commission multi-tenant digital commerce & escrow platform scaled to 150+ active merchants with double-entry SQL accounting, multi-rail payments, and Passkeys.
+- [OmniNote Studio: Grounded RAG & SQL AI](https://starshift.tech/work/omninote-studio/): LAN-accessible BYOK research studio fusing hybrid FTS5 + MiniLM citations with deterministic DuckDB SQL execution and an AES-256-GCM 65-provider vault.
+- [PayGate Lab: Webhook Chaos & Ledger](https://starshift.tech/work/paygate-lab/): Deterministic payment webhook verifier, SQLite WAL idempotency ledger, and fault-injection chaos lab proving zero double-charges under retries and replays.
+- [Web2MCP Forge: Site-to-MCP Compiler](https://starshift.tech/work/web2mcp-forge/): Visual compiler turning authorized websites, RSS feeds, and XHR/GraphQL APIs into typed Python FastMCP servers and validated OpenAPI 3.1 bundles.
+- [Rody Companion: Desktop AI & Voice HUD](https://starshift.tech/work/rody-companion/): Native Windows desktop AI companion pairing a Rust + Tauri v2 transparent HUD overlay with an AsyncIO Python daemon, physical mouse auto-yield, and 64-provider BYOK.
+- [SovereignBI: DuckDB-WASM BI Workbench](https://starshift.tech/work/sovereignbi/): Privacy-first business intelligence workbench running DuckDB-WASM 100% client-side in React 19 + strict TypeScript with replayable SQL proofs and EN/AR RTL.
+- [OmniVault: Encrypted Multi-Cloud Storage](https://starshift.tech/work/omnivault/): Go-powered encrypted storage hub with Argon2id + XChaCha20-Poly1305, Reed-Solomon 4+2 parity sharding, HTTP 206 media streaming, WebDAV, and EN/AR PWA.
+- [CineLog Studio: Rust & Tauri v2 App](https://starshift.tech/work/cinelog-studio/): High-speed desktop studio in Rust + Tauri v2 importing 4,000+ Letterboxd exports into SQLite WAL with rayon parallelism, 5 cinema themes, and dual-webview checkout.
