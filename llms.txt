@@ -5,6 +5,8 @@
 - [Home](https://starshift.tech/) | [الرئيسية](https://starshift.tech/ar/)
 - [About](https://starshift.tech/about/) | [من نحن](https://starshift.tech/ar/about/)
 - [Projects](https://starshift.tech/work/) | [المشاريع](https://starshift.tech/ar/work/)
+- [Blog](https://starshift.tech/blog/) | [المدونة](https://starshift.tech/ar/blog/)
+- [RSS](https://starshift.tech/rss.xml) | [RSS AR](https://starshift.tech/ar/rss.xml)
 - [Contact](https://starshift.tech/contact/) | [تواصل](https://starshift.tech/ar/contact/)
 
 ## Shipped Case Studies
@@ -17,3 +19,15 @@
 - [SovereignBI: DuckDB-WASM BI Workbench](https://starshift.tech/work/sovereignbi/): Privacy-first business intelligence workbench running DuckDB-WASM 100% client-side in React 19 + strict TypeScript with replayable SQL proofs and EN/AR RTL.
 - [OmniVault: Encrypted Multi-Cloud Storage](https://starshift.tech/work/omnivault/): Go-powered encrypted storage hub with Argon2id + XChaCha20-Poly1305, Reed-Solomon 4+2 parity sharding, HTTP 206 media streaming, WebDAV, and EN/AR PWA.
 - [CineLog Studio: Rust & Tauri v2 App](https://starshift.tech/work/cinelog-studio/): High-speed desktop studio in Rust + Tauri v2 importing 4,000+ Letterboxd exports into SQLite WAL with rayon parallelism, 5 cinema themes, and dual-webview checkout.
+
+## Engineering Blog Dispatches
+- [The Agentic AI Era: Why 2026 Agents Need Deterministic Guardrails, Not Just Prompts](https://starshift.tech/blog/agentic-ai-production-2026/): Moving beyond brittle chat wrappers: physical human auto-yield, outbound egress firewalls, VRAM governors, and 64-provider BYOK routing in real production agents.
+- [Combining 36 Tree-Sitter Grammars with Z3 SMT Proofs for Zero-False-Positive AppSec](https://starshift.tech/blog/formal-appsec-tree-sitter-z3/): Why regex scanners drown developers in noise—and how CodePulse uses cross-file AST taint graphs and mathematical SMT satisfiability to prove real bugs locally.
+- [Why Payment Webhooks Double-Charge (And How SQL Idempotency + HMAC Prevent It)](https://starshift.tech/blog/idempotent-payment-webhooks-ledgers/): How duplicate webhook retries, JSON re-serialization bugs, and race conditions corrupt merchant balances—and the exact verification architecture we deploy in PayGate Lab.
+- [Zero-Hallucination Math in RAG: Separating DuckDB SQL from Vector Search](https://starshift.tech/blog/zero-hallucination-duckdb-rag/): Stop asking LLMs to sum CSV rows from top-k vector chunks. Route numeric questions to embedded DuckDB SQL and keep text synthesis anchored to verified page citations.
+- [AI-Native SaaS Architecture: Multi-Tenancy, Supabase RLS & 65-Provider BYOK Routing](https://starshift.tech/blog/ai-native-saas-architecture-2026/): Architectural blueprints behind scaling Voidex AI to 150+ active storefronts: tenant isolation in PostgreSQL, WebAuthn Passkeys, and zero-leak encrypted vaults.
+- [Compiling Authorized Web Portals into Typed FastMCP Servers via XHR Interception](https://starshift.tech/blog/site-to-mcp-xhr-compilers/): Skip brittle DOM clicking at runtime: inspect real GraphQL/REST network calls once, infer OpenAPI 3.1 schemas, and pause cleanly at human verification checkpoints.
+- [Zero-Knowledge Multi-Backend Storage in Go with XChaCha20 & Reed-Solomon 4+2](https://starshift.tech/blog/encrypted-multi-cloud-reed-solomon/): How OmniVault turns fragmented disks, S3, Cloudflare R2, Backblaze B2, and Telegram shards into one survivable encrypted OS drive mounted over WebDAV.
+- [Building Native Rust + Tauri v2 Desktop Studios & Physical Mouse Auto-Yield](https://starshift.tech/blog/rust-tauri-desktop-ai-ergonomics/): Shipping sub-20MB installers, rayon-parallel local SQLite WAL indexing, transparent overlays, and Per-Monitor DPI accuracy on Windows 11.
+- [Zero-Upload Analytics: Running Full SQL Business Intelligence Inside the Browser](https://starshift.tech/blog/zero-upload-client-side-bi-duckdb/): Inside SovereignBI: keeping sensitive financial datasets 100% local in browser worker threads with replayable SQL proofs and bilingual EN/AR dashboards.
+- [How to Rescue Vibe-Coded MVPs (Lovable, Bolt, Cursor) Before Real Traffic Hits](https://starshift.tech/blog/rescuing-ai-generated-mvps/): A practical 5-point audit checklist for founders turning rapid AI prototypes into secure, fast, revenue-ready production software.

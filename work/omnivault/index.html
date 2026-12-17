@@ -14,22 +14,22 @@
 <link rel="alternate" hreflang="en" href="https://starshift.tech/work/omnivault/">
 <link rel="alternate" hreflang="ar" href="https://starshift.tech/ar/work/omnivault/">
 <link rel="alternate" hreflang="x-default" href="https://starshift.tech/work/omnivault/">
+<link rel="alternate" type="application/rss+xml" title="StarShift Engineering RSS" href="https://starshift.tech/rss.xml">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Midnight.woff2" crossorigin>
-<link rel="preload" as="image" href="/assets/brand/starshift-header-dark.webp">
-<link rel="preconnect" href="https://api.github.com" crossorigin>
-<link rel="preconnect" href="https://rsms.me/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
-
+<link rel="preload" as="image" href="/assets/brand/starshift-header-dark-1x.webp" imagesrcset="/assets/brand/starshift-header-dark-1x.webp 1x, /assets/brand/starshift-header-dark.webp 2x" imagesizes="196px">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap"></noscript>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script defer src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js"></script>
 <script>
 const startingWith=(s,r)=>({name,value})=>({name:name.startsWith(s)?name.replace(s,r):name,value});
 document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapAttributes(startingWith("data-xon.",Alpine.prefixed("on:")));Alpine.mapAttributes(startingWith("data-xbind.",Alpine.prefixed("bind:")));});
+window.addEventListener("load",()=>{if("paintWorklet"in CSS){CSS.paintWorklet.addModule("https://www.unpkg.com/css-houdini-squircle@0.3.0/squircle.min.js").catch(()=>{});}});
 </script>
-<script>if("paintWorklet"in CSS){CSS.paintWorklet.addModule("https://www.unpkg.com/css-houdini-squircle@0.3.0/squircle.min.js");}</script>
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "StarShift", "url": "https://starshift.tech/", "logo": "https://starshift.tech/pwa-512x512.png", "founder": {"@type": "Person", "name": "Youssif Abdelfattah"}, "contactPoint": {"@type": "ContactPoint", "email": "hello@starshift.tech", "contactType": "Customer Service"}, "sameAs": ["https://github.com/ymorningstar", "https://youssif.is-a.dev"], "description": "StarShift is a global software engineering studio led by Youssif Abdelfattah specializing in AI agents, formal AppSec verification, and full-stack SaaS platforms."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "StarShift", "url": "https://starshift.tech/", "logo": "https://starshift.tech/pwa-512x512.png", "founder": {"@type": "Person", "name": "Youssif Abdelfattah"}, "contactPoint": {"@type": "ContactPoint", "email": "hello@starshift.tech", "contactType": "Customer Service", "availableLanguage": ["English", "Arabic"]}, "sameAs": ["https://github.com/ymorningstar", "https://github.com/codepulse-oss", "https://www.instagram.com/starshift.tech/", "https://youssif.is-a.dev"], "description": "StarShift is a global software engineering studio led by Youssif Abdelfattah specializing in AI agents, formal AppSec verification, and full-stack SaaS platforms."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "StarShift", "url": "https://starshift.tech/"}</script>
 <title>OmniVault: Encrypted Multi-Cloud Storage — StarShift</title>
 <meta name="description" content="Go-powered encrypted storage hub with Argon2id + XChaCha20-Poly1305, Reed-Solomon 4+2 parity sharding, HTTP 206 media streaming, WebDAV, and EN/AR PWA.">
@@ -40,6 +40,9 @@ document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapA
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://starshift.tech/images/meta/starshift_og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="StarShift Engineering Studio">
 <meta property="og:site_name" content="StarShift">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="publisher" content="StarShift">
@@ -50,30 +53,26 @@ document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapA
 </head><body class="bg-slate-50">
 <div class="texture-wrap" data-astro-cid-q2i7fl47><div class="texture-image" data-astro-cid-q2i7fl47></div></div>
 <header dir="ltr" data-astro-cid-ieyx6y3k>
-<a href="/" aria-label="StarShift" class="logo ss-header-logo" data-astro-cid-ieyx6y3k><img src="/assets/brand/starshift-header-dark.webp" alt="StarShift" width="420" height="110" fetchpriority="high" decoding="async" class="ss-logo-img" data-astro-cid-mfljk7je></a>
+<a href="/" aria-label="StarShift" class="logo ss-header-logo" data-astro-cid-ieyx6y3k><img src="/assets/brand/starshift-header-dark-1x.webp" srcset="/assets/brand/starshift-header-dark-1x.webp 1x, /assets/brand/starshift-header-dark.webp 2x" sizes="196px" alt="StarShift" width="196" height="51" fetchpriority="high" decoding="async" class="ss-logo-img" data-astro-cid-mfljk7je></a>
 <div data-xdata="{ open: false }" class="navigation fixed right-0 top-0 z-50" data-xbind.class="{'w-full navbar-open': open}" data-astro-cid-ieyx6y3k>
-  <div class="ss-dock" data-astro-cid-ieyx6y3k>
-    <a id="ss-lang-switch" href="/ar/work/omnivault/" data-astro-reload aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" data-xbind.class="{'hidden': open}" data-cursor-hover data-astro-cid-ieyx6y3k>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.8;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>عربي</span>
-    </a>
-    <div class="md:max-w-fit" data-xbind.class="{'w-full max-w-3xl': open, 'max-w-[10rem]': !open }" data-astro-cid-ieyx6y3k>
-      <div class="mx-auto w-full" data-astro-cid-ieyx6y3k>
-        <div class="resizable nav-container relative mx-auto flex w-full flex-col justify-center md:flex-row-reverse" data-astro-cid-ieyx6y3k>
-          <div class="flex flex-row items-center justify-end md:hidden" data-astro-cid-ieyx6y3k>
-            <a class="px-3 py-[0.4rem] pl-4" href="/contact/" aria-label="Contact Page" data-astro-cid-ieyx6y3k>
-              <svg width="20" height="1em" class="text-white" data-xbind.class="{'hidden': open}" data-astro-cid-ieyx6y3k="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2M1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg>
-            </a>
-            <button data-xon.click="open = !open" data-xbind.style="{'padding-top': open ? '1rem' : '0.4rem'}" aria-label="Open navbar" class="inline-flex items-center justify-center px-3 py-[0.4rem] pr-4 text-white hover:text-blue-300 focus:text-white focus:outline-none" data-astro-cid-ieyx6y3k>
-              <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" data-astro-cid-ieyx6y3k>
-                <path data-xbind.class="{'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                <path data-xbind.class="{'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-              </svg>
-            </button>
-          </div>
-          <nav dir="ltr" data-xbind.class="{'flex': open, 'hidden': !open}" class="hidden flex-grow flex-col justify-center py-12 md:flex md:py-0" data-astro-cid-ieyx6y3k>
-            <ul class="flex list-none flex-col items-end justify-center gap-2 px-2 text-center text-3xl md:flex-row md:items-center md:text-base" data-astro-cid-ieyx6y3k><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Home </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/about/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> About </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/work/" class="inline-block cursor-pointer px-1 py-[0.33rem] active" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Projects </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/#services" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Services </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/blog/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Blog </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/contact/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Contact </span></span></a></li></ul>
-          </nav>
+  <div class="ml-auto md:max-w-fit" data-xbind.class="{'w-full max-w-3xl': open, 'max-w-[12.5rem]': !open }" data-astro-cid-ieyx6y3k>
+    <div class="mx-auto w-full" data-astro-cid-ieyx6y3k>
+      <div class="shadow-thick resizable nav-container relative mx-auto flex w-full flex-col justify-center bg-zinc-900 backdrop-blur-xl backdrop-filter md:flex-row-reverse" data-astro-cid-ieyx6y3k>
+        <div class="flex flex-row items-center justify-end md:hidden" data-astro-cid-ieyx6y3k>
+          <a href="/ar/work/omnivault/" data-astro-reload aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" data-xbind.class="{'hidden': open}" class="px-2.5 py-[0.4rem] font-mono text-xs font-semibold text-zinc-200 hover:text-white" data-astro-cid-ieyx6y3k>عربي</a>
+          <a class="px-2.5 py-[0.4rem]" href="/contact/" aria-label="Contact Page" data-astro-cid-ieyx6y3k>
+            <svg width="19" height="1em" class="text-white" data-xbind.class="{'hidden': open}" data-astro-cid-ieyx6y3k="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2M1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg>
+          </a>
+          <button data-xon.click="open = !open" data-xbind.style="{'padding-top': open ? '1rem' : '0.4rem'}" aria-label="Open navbar" class="inline-flex items-center justify-center px-3 py-[0.4rem] pr-4 text-white hover:text-blue-300 focus:text-white focus:outline-none" data-astro-cid-ieyx6y3k>
+            <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" data-astro-cid-ieyx6y3k>
+              <path data-xbind.class="{'hidden': open, 'inline-flex': !open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+              <path data-xbind.class="{'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
         </div>
+        <nav dir="ltr" data-xbind.class="{'flex': open, 'hidden': !open}" class="hidden flex-grow flex-col justify-center py-12 md:flex md:py-0" data-astro-cid-ieyx6y3k>
+          <ul class="flex list-none flex-col items-end justify-center gap-2 px-2 text-center text-3xl md:flex-row md:items-center md:text-base" data-astro-cid-ieyx6y3k><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Home </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/about/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> About </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/work/" class="inline-block cursor-pointer px-1 py-[0.33rem] active" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Projects </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/#services" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Services </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/blog/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Blog </span></span></a></li><li data-cursor-hover data-astro-cid-ieyx6y3k><a href="/contact/" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-400 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> Contact </span></span></a></li><li class="ss-nav-lang-li" data-cursor-hover data-astro-cid-ieyx6y3k><a href="/ar/work/omnivault/" data-astro-reload aria-label="التبديل إلى العربية" onclick="try{localStorage.setItem('starshift_lang','ar')}catch(e){}" class="inline-block cursor-pointer px-1 py-[0.33rem]" data-astro-cid-ieyx6y3k><span class="menu-item-container inline-block" data-astro-cid-ieyx6y3k><span class="menu-item px-2 py-1 font-semibold uppercase tracking-wide text-zinc-300 hover:text-white focus:text-white focus:shadow-none focus:outline-none text-sm whitespace-nowrap" data-astro-cid-ieyx6y3k> عربي </span></span></a></li></ul>
+        </nav>
       </div>
     </div>
   </div>
@@ -141,7 +140,7 @@ document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapA
       <div data-astro-cid-tgc5tww7>
         <div class="ss-footer-col-title">Studio & Profiles</div>
         <div class="ss-footer-links" data-astro-cid-tgc5tww7>
-          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/contact/"  data-astro-cid-tgc5tww7>Book Discovery</a>
+          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/rss.xml"  data-astro-cid-tgc5tww7>RSS Feed</a><a href="/contact/"  data-astro-cid-tgc5tww7>Book Discovery</a>
           <a href="mailto:hello@starshift.tech" dir="ltr" class="mt-4 font-mono text-sm font-semibold text-zinc-900" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
         </div>
       </div>
