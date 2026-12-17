@@ -13,7 +13,7 @@ function u(){
   const others=lis.filter(li=>li!==activeLi);
   const m=window.matchMedia("(hover: none)").matches;
   const isDesktop=window.innerWidth>=768&&!m;
-  let fullW=0,targetW=126,deltaX=0;
+  let fullW=0,targetW=78,deltaX=0;
   if(isDesktop){
     const cRect=cEl.getBoundingClientRect();
     const uRect=e.getBoundingClientRect();
@@ -25,26 +25,78 @@ function u(){
   const clearDelay=()=>{if(delayTimer){clearTimeout(delayTimer);delayTimer=null}};
   lis.forEach(li=>{li.classList.remove("ss-nav-active")});
   if(activeLi)activeLi.classList.add("ss-nav-active");
-  const mBtn=document.getElementById("ss-menu-toggle"),mNav=document.getElementById("ss-mobile-nav"),mBox=document.getElementById("ss-nav-box");
-  if(mBtn&&!mBtn.dataset.ssBound){
+
+  const mBtn=document.getElementById("ss-menu-toggle"),mNav=document.getElementById("ss-mobile-nav");
+  if(mBtn&&mNav&&!mBtn.dataset.ssBound){
     mBtn.dataset.ssBound="1";
-    let mOpen=!1;
+    let mOpen=!1,mBusy=!1;
+    const svgIcon=mBtn.querySelector("svg");
+    const openIco=mBtn.querySelector(".ss-ico-open"),closeIco=mBtn.querySelector(".ss-ico-close");
+    const mItems=Array.from(mNav.querySelectorAll("ul > li:not(.ss-nav-lang-li)"));
+
     const setOpen=v=>{
+      if(v===mOpen)return;
       mOpen=v;
       mBtn.setAttribute("aria-expanded",v?"true":"false");
-      mBtn.style.paddingTop=v?"1rem":"0.4rem";
-      navWrap?.classList.toggle("w-full",v);
       navWrap?.classList.toggle("navbar-open",v);
-      if(mBox){mBox.classList.toggle("w-full",v);mBox.classList.toggle("max-w-3xl",v);mBox.classList.toggle("max-w-[12.5rem]",!v)}
-      if(mNav){mNav.classList.toggle("flex",v);mNav.classList.toggle("hidden",!v)}
-      document.querySelectorAll(".ss-m-hide").forEach(el=>el.classList.toggle("hidden",v));
-      mBtn.querySelector(".ss-ico-open")?.classList.toggle("hidden",v);
-      mBtn.querySelector(".ss-ico-close")?.classList.toggle("hidden",!v);
+      s.killTweensOf([mNav,mItems,svgIcon]);
+      if(v){
+        mBusy=!0;
+        openIco?.classList.add("hidden");
+        closeIco?.classList.remove("hidden");
+        if(svgIcon)s.fromTo(svgIcon,{rotate:-90,scale:.75},{rotate:0,scale:1,duration:.28,ease:"back.out(1.7)"});
+        mNav.classList.remove("hidden");
+        mNav.classList.add("flex");
+        s.set(mNav,{height:"auto",opacity:1,overflow:"hidden"});
+        const targetH=mNav.scrollHeight;
+        s.fromTo(mNav,{height:0,opacity:0},{
+          height:targetH,
+          opacity:1,
+          duration:.36,
+          ease:"power3.out",
+          onComplete:()=>{
+            s.set(mNav,{height:"auto",overflow:""});
+            mBusy=!1;
+          }
+        });
+        s.fromTo(mItems,{y:-10,opacity:0},{
+          y:0,
+          opacity:1,
+          duration:.28,
+          stagger:.045,
+          delay:.06,
+          ease:"power3.out",
+          clearProps:"transform"
+        });
+      }else{
+        openIco?.classList.remove("hidden");
+        closeIco?.classList.add("hidden");
+        if(svgIcon)s.fromTo(svgIcon,{rotate:90,scale:.75},{rotate:0,scale:1,duration:.24,ease:"power2.out"});
+        s.to(mItems,{y:-6,opacity:0,duration:.16,stagger:{each:.025,from:"end"},ease:"power2.in"});
+        s.to(mNav,{
+          height:0,
+          opacity:0,
+          duration:.28,
+          ease:"power3.inOut",
+          onStart:()=>{mNav.style.overflow="hidden"},
+          onComplete:()=>{
+            if(!mOpen){
+              mNav.classList.add("hidden");
+              mNav.classList.remove("flex");
+              s.set(mNav,{clearProps:"all"});
+              s.set(mItems,{clearProps:"all"});
+            }
+          }
+        });
+      }
     };
-    mBtn.addEventListener("click",()=>setOpen(!mOpen));
+
+    mBtn.addEventListener("click",ev=>{ev.stopPropagation();setOpen(!mOpen)});
     document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&mOpen)setOpen(!1)});
-    mNav?.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{if(mOpen)setOpen(!1)}));
+    document.addEventListener("click",ev=>{if(mOpen&&!mBusy&&!cEl.contains(ev.target))setOpen(!1)});
+    mNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{if(mOpen)setOpen(!1)}));
   }
+
   if(isDesktop){
     const tl=s.timeline({
       paused:!0,
