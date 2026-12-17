@@ -50,15 +50,15 @@ document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapA
 </head><body class="bg-slate-50">
 <div class="texture-wrap" data-astro-cid-q2i7fl47><div class="texture-image" data-astro-cid-q2i7fl47></div></div>
 <header dir="ltr" data-astro-cid-ieyx6y3k>
-<a href="/ar/" aria-label="StarShift" class="logo absolute left-0 top-0 z-50 flex h-[4.5rem] items-center md:h-[5.9rem]" data-astro-cid-ieyx6y3k><div class="starshift-logo-wrapper flex items-center" data-astro-cid-mfljk7je><img src="/assets/brand/starshift-header-dark.webp" alt="StarShift" width="420" height="110" fetchpriority="high" decoding="async" class="h-7 w-auto md:h-9 object-contain" data-astro-cid-mfljk7je></div></a>
+<a href="/ar/" aria-label="StarShift" class="logo ss-header-logo" data-astro-cid-ieyx6y3k><img src="/assets/brand/starshift-header-dark.webp" alt="StarShift" width="420" height="110" fetchpriority="high" decoding="async" class="ss-logo-img" data-astro-cid-mfljk7je></a>
 <div data-xdata="{ open: false }" class="navigation fixed right-0 top-0 z-50" data-xbind.class="{'w-full navbar-open': open}" data-astro-cid-ieyx6y3k>
-  <div class="ml-auto flex items-start justify-end gap-2" data-astro-cid-ieyx6y3k>
-    <a id="ss-lang-switch" href="/blog/" aria-label="Switch to English" onclick="try{localStorage.setItem('starshift_lang','en')}catch(e){}" data-xbind.class="{'hidden': open}" class="shadow-thick squircle inline-flex h-[2.25rem] md:h-[2.45rem] shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 font-mono text-xs text-zinc-300 backdrop-blur-xl backdrop-filter transition hover:bg-zinc-800 hover:text-white" data-cursor-hover data-astro-cid-ieyx6y3k>
-      <span class="opacity-65">ع</span><span class="opacity-35">/</span><span class="font-bold text-white">EN</span>
+  <div class="ss-dock" data-astro-cid-ieyx6y3k>
+    <a id="ss-lang-switch" href="/blog/" data-astro-reload aria-label="Switch to English" onclick="try{localStorage.setItem('starshift_lang','en')}catch(e){}" data-xbind.class="{'hidden': open}" data-cursor-hover data-astro-cid-ieyx6y3k>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.8;flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>EN</span>
     </a>
     <div class="md:max-w-fit" data-xbind.class="{'w-full max-w-3xl': open, 'max-w-[10rem]': !open }" data-astro-cid-ieyx6y3k>
       <div class="mx-auto w-full" data-astro-cid-ieyx6y3k>
-        <div class="shadow-thick resizable nav-container squircle relative mx-auto flex w-full flex-col justify-center bg-zinc-900 backdrop-blur-xl backdrop-filter md:flex-row-reverse" data-astro-cid-ieyx6y3k>
+        <div class="resizable nav-container relative mx-auto flex w-full flex-col justify-center md:flex-row-reverse" data-astro-cid-ieyx6y3k>
           <div class="flex flex-row items-center justify-end md:hidden" data-astro-cid-ieyx6y3k>
             <a class="px-3 py-[0.4rem] pl-4" href="/ar/contact/" aria-label="Contact Page" data-astro-cid-ieyx6y3k>
               <svg width="20" height="1em" class="text-white" data-xbind.class="{'hidden': open}" data-astro-cid-ieyx6y3k="true" viewBox="0 0 16 16"><path fill="currentColor" d="M1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25v-8.5C0 2.784.784 2 1.75 2M1.5 12.251c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V5.809L8.38 9.397a.75.75 0 0 1-.76 0L1.5 5.809zm13-8.181v-.32a.25.25 0 0 0-.25-.25H1.75a.25.25 0 0 0-.25.25v.32L8 7.88Z"/></svg>
@@ -81,58 +81,55 @@ document.addEventListener("alpine:init",()=>{Alpine.prefix("data-x");Alpine.mapA
 </header>
 <script type="module" src="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js"></script>
 <main data-astro-transition-scope="astro-5g5eesqo-2"><section class="mx-auto max-w-5xl px-8 pb-24 pt-36 md:px-12"><p class="font-mono text-xs uppercase tracking-widest text-zinc-500">مقالات هندسية</p><h1 class="mt-4 font-display text-5xl font-extrabold text-zinc-900 md:text-7xl">المدونة التقنية</h1><div class="mt-12 space-y-6"><article class="rounded-2xl border border-zinc-200 bg-white p-8"><div class="font-mono text-xs text-zinc-500">مذكرة معمارية</div><h2 class="mt-2 font-display text-2xl font-bold text-zinc-900">كيف يجمع CodePulse بين Tree-sitter AST وإثباتات Z3 SMT</h2><p class="mt-3 text-zinc-600">تحقق صفري من الإنذارات الكاذبة لسياسات Supabase RLS وتتبع الثغرات عابر الملفات.</p><a href="/ar/work/codepulse/" class="mt-5 inline-block font-mono text-sm font-semibold text-zinc-900 hover:underline">اقرأ البنية كاملة &larr;</a></article><article class="rounded-2xl border border-zinc-200 bg-white p-8"><div class="font-mono text-xs text-zinc-500">مذكرة معمارية</div><h2 class="mt-2 font-display text-2xl font-bold text-zinc-900">لماذا يحدث الخصم المزدوج في الـ Webhooks وكيف تمنعه هندسياً؟</h2><p class="mt-3 text-zinc-600">التحقق الخام لتوقيع HMAC ونوافذ الزمن واختبارات الفوضى المحاسبية.</p><a href="/ar/work/paygate-lab/" class="mt-5 inline-block font-mono text-sm font-semibold text-zinc-900 hover:underline">اقرأ البنية كاملة &larr;</a></article><article class="rounded-2xl border border-zinc-200 bg-white p-8"><div class="font-mono text-xs text-zinc-500">مذكرة معمارية</div><h2 class="mt-2 font-display text-2xl font-bold text-zinc-900">تقليل الهلاوس الرقمية في الـ RAG بفصل DuckDB SQL عن البحث الدلالي</h2><p class="mt-3 text-zinc-600">توجيه استعلامات الأرقام والجداول نحو SQL الحقيقي بدلاً من تخمين النماذج اللغوية.</p><a href="/ar/work/omninote-studio/" class="mt-5 inline-block font-mono text-sm font-semibold text-zinc-900 hover:underline">اقرأ البنية كاملة &larr;</a></article></div></section></main>
-<footer class="section min-h-screen gap-y-10 py-3 lg:gap-y-32" data-astro-cid-tgc5tww7>
-  <div class="relative flex-grow" data-astro-cid-tgc5tww7></div>
-  <div class="relative grid grid-cols-6 gap-y-20 lg:grid-cols-12 lg:text-xl" data-astro-cid-tgc5tww7>
-    <div class="col-span-6 col-start-1 grid grid-cols-6 gap-6 lg:col-span-8" data-astro-cid-tgc5tww7>
-      <div class="col-span-2 col-start-4 flex flex-col gap-2 lg:col-span-3" data-astro-cid-tgc5tww7>
-        <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>منظمة CodePulse OSS</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>معرض المؤسس</a><a href="/ar/contact/"  data-astro-cid-tgc5tww7>احجز جلسة تقنية</a>
+<footer data-astro-cid-tgc5tww7>
+  <div class="mx-auto max-w-7xl w-full flex flex-col gap-12" data-astro-cid-tgc5tww7>
+    <div class="ss-footer-grid" data-astro-cid-tgc5tww7>
+      <div data-astro-cid-tgc5tww7>
+        <div class="ss-footer-col-title">روابط سريعة</div>
+        <div class="ss-footer-links" data-astro-cid-tgc5tww7><a href="/ar/" data-astro-cid-tgc5tww7>الرئيسية</a><a href="/ar/about/" data-astro-cid-tgc5tww7>من نحن</a><a href="/ar/work/" data-astro-cid-tgc5tww7>المشاريع</a><a href="/ar/blog/" data-astro-cid-tgc5tww7>المدونة</a><a href="/ar/tags/" data-astro-cid-tgc5tww7>التقنيات</a><a href="/ar/contact/" data-astro-cid-tgc5tww7>تواصل معنا</a><a href="/ar/terms/" data-astro-cid-tgc5tww7>الشروط</a><a href="/ar/privacy/" data-astro-cid-tgc5tww7>الخصوصية</a><a href="/ar/sitemap/" data-astro-cid-tgc5tww7>خريطة الموقع</a></div>
       </div>
-      <div class="col-span-3 row-start-1 lg:col-span-2 lg:col-start-4 lg:row-start-auto" data-astro-cid-tgc5tww7>
-        <div class="flex flex-col gap-2" data-astro-cid-tgc5tww7><a href="/ar/" data-astro-cid-tgc5tww7>الرئيسية</a><a href="/ar/about/" data-astro-cid-tgc5tww7>من نحن</a><a href="/ar/work/" data-astro-cid-tgc5tww7>المشاريع</a><a href="/ar/blog/" data-astro-cid-tgc5tww7>المدونة</a><a href="/ar/tags/" data-astro-cid-tgc5tww7>التقنيات</a><a href="/ar/contact/" data-astro-cid-tgc5tww7>تواصل معنا</a><a href="/ar/terms/" data-astro-cid-tgc5tww7>الشروط</a><a href="/ar/privacy/" data-astro-cid-tgc5tww7>الخصوصية</a><a href="/ar/sitemap/" data-astro-cid-tgc5tww7>خريطة الموقع</a></div>
-      </div>
-      <div class="col-span-3 mt-10 lg:col-start-4" data-astro-cid-tgc5tww7>
-        <div class="relative mt-1 flex h-8 flex-col overflow-hidden" data-astro-cid-tgc5tww7>
-          <a href="mailto:hello@starshift.tech" dir="ltr" class="block cursor-pointer overflow-hidden" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
+      <div data-astro-cid-tgc5tww7>
+        <div class="ss-footer-col-title">الاستكشاف والتواصل</div>
+        <div class="ss-footer-links" data-astro-cid-tgc5tww7>
+          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>منظمة CodePulse OSS</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>معرض المؤسس</a><a href="/ar/contact/"  data-astro-cid-tgc5tww7>احجز جلسة تقنية</a>
+          <a href="mailto:hello@starshift.tech" dir="ltr" class="mt-4 font-mono text-sm font-semibold text-zinc-900" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
         </div>
       </div>
-    </div>
-    <div class="col-span-6 row-start-1 text-4xl leading-tight lg:col-span-4 lg:row-start-auto lg:text-5xl" data-astro-cid-tgc5tww7>
-      <div data-astro-cid-tgc5tww7>اشترك في النشرة</div>
-      <div data-astro-cid-tgc5tww7>أو ابدأ مشروعك</div>
-      <div class="relative mt-8 h-20 max-w-[30rem] leading-6 lg:max-w-[35rem]" data-astro-cid-x26uyuqm>
-        <div class="origin-left-center squircle-bg-light absolute h-full w-full scale-100 transform rounded-xl bg-slate-200" data-astro-cid-x26uyuqm></div>
-        <form onsubmit="return window.__ssSubscribe(event,this,'ar','/ar/contact/');" class="h-full" data-astro-cid-x26uyuqm>
-          <input type="email" name="email" autocomplete="email" required aria-label="بريدك الإلكتروني للعمل" placeholder="بريدك الإلكتروني للعمل" class="pointer-events-auto relative m-0 h-full w-full cursor-text border-0 bg-transparent pl-14 pr-5 py-2 text-xl font-normal not-italic outline-none placeholder:text-gray-400 focus:ring-transparent" data-astro-cid-x26uyuqm>
-          <button type="submit" aria-label="Subscribe" class="pointer-events-auto absolute left-5 rotate-180 top-1/2 m-0 inline-block h-8 w-8 -translate-y-1/2 scale-100 transform cursor-pointer bg-transparent p-0 text-center font-normal normal-case not-italic" data-astro-cid-x26uyuqm>
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-astro-cid-x26uyuqm><path fill-rule="evenodd" clip-rule="evenodd" d="M1.9999 11.9998C1.9999 12.552 2.44762 12.9997 2.9999 12.9997H18.9757C18.8901 13.148 18.7838 13.2876 18.657 13.4144L12.2931 19.7784C11.9025 20.1689 11.9025 20.8021 12.2931 21.1926C12.6836 21.5831 13.3168 21.5831 13.7073 21.1926L22.1926 12.7073C22.5831 12.3168 22.5831 11.6836 22.1926 11.2931L22.1924 11.293L13.7071 2.80767C13.3166 2.41715 12.6834 2.41715 12.2929 2.80767C11.9024 3.1982 11.9024 3.83136 12.2929 4.22189L18.657 10.586C18.7836 10.7126 18.8896 10.8518 18.9752 10.9998H2.9999C2.44762 10.9997 1.9999 11.4475 1.9999 11.9998Z" fill="black"></path></svg>
-          </button>
+      <div data-astro-cid-tgc5tww7>
+        <div class="text-3xl font-display font-bold leading-tight text-zinc-900 lg:text-4xl" data-astro-cid-tgc5tww7>
+          <div data-astro-cid-tgc5tww7>اشترك في النشرة</div>
+          <div data-astro-cid-tgc5tww7>أو ابدأ مشروعك</div>
+        </div>
+        <form onsubmit="return window.__ssSubscribe(event,this,'ar','/ar/contact/');" data-astro-cid-x26uyuqm>
+          <div class="ss-newsletter-box" data-astro-cid-x26uyuqm>
+            <input type="email" name="email" autocomplete="email" required aria-label="بريدك الإلكتروني للعمل" placeholder="بريدك الإلكتروني للعمل" class="ss-newsletter-input" data-astro-cid-x26uyuqm>
+            <button type="submit" aria-label="Subscribe" class="ss-newsletter-btn" data-astro-cid-x26uyuqm>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.9999 11.9998C1.9999 12.552 2.44762 12.9997 2.9999 12.9997H18.9757C18.8901 13.148 18.7838 13.2876 18.657 13.4144L12.2931 19.7784C11.9025 20.1689 11.9025 20.8021 12.2931 21.1926C12.6836 21.5831 13.3168 21.5831 13.7073 21.1926L22.1926 12.7073C22.5831 12.3168 22.5831 11.6836 22.1926 11.2931L22.1924 11.293L13.7071 2.80767C13.3166 2.41715 12.6834 2.41715 12.2929 2.80767C11.9024 3.1982 11.9024 3.83136 12.2929 4.22189L18.657 10.586C18.7836 10.7126 18.8896 10.8518 18.9752 10.9998H2.9999C2.44762 10.9997 1.9999 11.4475 1.9999 11.9998Z" fill="currentColor"></path></svg>
+            </button>
+          </div>
+          <p class="ss-sub-status mt-2 font-mono text-xs text-emerald-700" aria-live="polite"></p>
         </form>
-        <p class="ss-sub-status mt-2 font-mono text-xs text-emerald-700" aria-live="polite"></p>
       </div>
     </div>
-  </div>
-  <div class="relative mt-4 flex w-full flex-col items-center justify-between gap-y-4 border-t border-zinc-200/30 pt-4 text-sm lg:flex-row lg:items-end lg:text-xl lg:font-normal" data-astro-cid-tgc5tww7>
-    <div class="flex w-full flex-col items-center lg:items-start" data-astro-cid-tgc5tww7>
-      <div class="w-full mt-2 overflow-hidden flex justify-center py-2" data-astro-cid-tgc5tww7>
-        <img src="/assets/brand/starshift-wordmark-dark.webp" alt="StarShift" width="1000" height="263" loading="lazy" decoding="async" class="w-full max-w-5xl h-auto object-contain mx-auto" data-astro-cid-tgc5tww7>
-      </div>
-      <div class="text-zinc-500 mt-8 text-base flex w-full items-center justify-center lg:justify-between gap-3 px-4" data-astro-cid-tgc5tww7>
-        <div class="inline-flex items-center gap-3" data-astro-cid-tgc5tww7>
-          <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift S monogram" width="256" height="292" loading="lazy" decoding="async" class="h-6 w-auto shrink-0" data-astro-cid-tgc5tww7>
+
+    <div class="ss-footer-bottom" data-astro-cid-tgc5tww7>
+      <img src="/assets/brand/starshift-wordmark-dark.webp" alt="StarShift" width="1000" height="263" loading="lazy" decoding="async" class="ss-footer-wordmark" data-astro-cid-tgc5tww7>
+      <div class="ss-footer-meta" data-astro-cid-tgc5tww7>
+        <div class="ss-footer-brand" data-astro-cid-tgc5tww7>
+          <img src="/assets/brand/starshift-mark-dark.webp" alt="StarShift S monogram" width="256" height="292" loading="lazy" decoding="async" class="ss-footer-mark" data-astro-cid-tgc5tww7>
           <span data-astro-cid-tgc5tww7>© 2026 StarShift (starshift.tech). تطوير وهندسة يوسف عبدالفتاح.</span>
         </div>
+        <button id="go-top-button" aria-label="Go to Top" class="shrink-0 fill-transparent transition-colors duration-300 hover:fill-black hover:text-white" data-cursor-hover data-cursor-parallax data-astro-cid-tgc5tww7>
+          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" data-astro-cid-tgc5tww7><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15 12l-3-3m0 0l-3 3m3-3v6"></path></g></svg>
+        </button>
       </div>
     </div>
-    <button id="go-top-button" aria-label="Go to Top" class="fill-transparent transition-colors duration-300 hover:fill-black hover:text-white" data-cursor-hover data-cursor-parallax data-astro-cid-tgc5tww7>
-      <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" data-astro-cid-tgc5tww7><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15 12l-3-3m0 0l-3 3m3-3v6"></path></g></svg>
-    </button>
   </div>
 </footer>
 <script>
 window.__ssSubscribe=async function(ev,form,lang,fallback){
   ev.preventDefault();
-  var inp=form.querySelector('input[type=email]'), st=form.parentElement.querySelector('.ss-sub-status');
+  var inp=form.querySelector('input[type=email]'), st=form.querySelector('.ss-sub-status');
   var email=(inp&&inp.value||'').trim();
   if(!email||email.indexOf('@')<1){if(st)st.textContent="\u062a\u0623\u0643\u062f \u0645\u0646 \u0625\u062f\u062e\u0627\u0644 \u0628\u0631\u064a\u062f \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0635\u062d\u064a\u062d.";return false;}
   try{
