@@ -29,11 +29,11 @@ main{width:100%;max-width:100%;overflow-x:clip}
 
 /* 2. Header Brand Logo + Unified Obsidian Pill Bar */
 header .logo.ss-header-logo{position:absolute;left:0;top:0;z-index:50;display:flex;align-items:center;height:4.25rem;padding:0 1rem}
-header .logo .ss-logo-img{height:20px;width:auto;max-width:108px;display:block;object-fit:contain}
+header .logo .ss-logo-img{height:26px;width:auto;max-width:142px;display:block;object-fit:contain}
 header .navigation[data-astro-cid-ieyx6y3k]{mix-blend-mode:normal!important;isolation:isolate;padding:.9rem 1rem}
 @media (min-width:768px){
-  header .logo.ss-header-logo{height:5.25rem;padding:0 var(--base-padding-x)}
-  header .logo .ss-logo-img{height:26px;max-width:140px}
+  header .logo.ss-header-logo{height:5.4rem;padding:0 var(--base-padding-x)}
+  header .logo .ss-logo-img{height:36px;max-width:196px}
   header .navigation[data-astro-cid-ieyx6y3k]{padding:1.45rem var(--base-padding-x)}
 }
 
@@ -97,6 +97,8 @@ html[lang='ar'] .font-display,html[lang='ar'] h1,html[lang='ar'] h2,html[lang='a
 html[lang='ar'] .font-mono,html[lang='ar'] nav .menu-item,html[lang='ar'] .ss-footer-col-title{font-family:'JetBrains Mono','IBM Plex Sans Arabic',monospace!important;letter-spacing:0!important;text-transform:none!important}
 html[lang='ar'] *{letter-spacing:0!important}
 html[lang='ar'] .hero .rotator{font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif!important}
+html[lang='ar'] .hero-top{line-height:1.25!important;padding-bottom:.14em}
+.hero .rotator{overflow:hidden!important;margin-top:.12em}
 html[lang='ar'] .text[data-astro-cid-ehofvdlp]>p[data-astro-cid-ehofvdlp]{line-height:1.55!important}
 html[lang='ar'] .faq-contact-us-button{margin-left:0!important}
 @media (min-width:640px){html[lang='ar'] .faq-contact-us-button{margin-right:11rem;margin-left:0!important}}
