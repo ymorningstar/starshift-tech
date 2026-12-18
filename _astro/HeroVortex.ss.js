@@ -54,13 +54,6 @@ export const CONFIG = {
   blackPoint: 0.5,
   inkColor: "#141414",
 
-  // Crimson accretion fusion (art direction)
-  crimsonColor: "#D92323",
-  crimsonDeepColor: "#7A0E16",
-  crimsonEmberColor: "#FF7852",
-  crimsonIntensity: 0.0, // 0 = pure charcoal ink (red disabled in the vortex)
-  crimsonEmberGlow: 0.0, // ember highlights disabled with the crimson layer
-
   // Atmosphere
   grainOpacity: 0.05,
 
@@ -135,11 +128,6 @@ uniform float uFeather;
 uniform float uWhite;
 uniform float uBlack;
 uniform vec3  uInk;
-uniform vec3  uCrimson;
-uniform vec3  uCrimsonDeep;
-uniform vec3  uEmber;
-uniform float uCrimsonAmt;
-uniform float uEmberAmt;
 uniform float uImgCx;
 uniform float uImgCy;
 uniform float uImgScaleY;
@@ -159,25 +147,6 @@ float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
-}
-
-// smooth value noise + a two-octave FBM for organic ink-wash smoke
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  float a = hash21(i);
-  float b = hash21(i + vec2(1.0, 0.0));
-  float c = hash21(i + vec2(0.0, 1.0));
-  float d = hash21(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-float fbm(vec2 p) {
-  float v = 0.62 * vnoise(p);
-  p = p * 2.03 + vec2(17.3, -9.1);
-  v += 0.38 * vnoise(p);
-  return v;
 }
 
 // ink density from luminance: pure white and faint noise drop to 0
@@ -231,32 +200,12 @@ void main() {
 
   a = clamp(a * mask * uOpacity, 0.0, 1.0);
 
-  // ---- charcoal-dominant 4-stop ramp --------------------------------
-  // black stippled core and outer ink stay charcoal; crimson weaves only
-  // through the mid accretion bands, with ember streaks on dense ridges
-  float r = length(q);
-  float zone = smoothstep(0.34, 0.52, r) * (1.0 - smoothstep(0.62, 0.86, r));
-  float flowA = uThetaIn * (1.0 + 0.14 * (1.0 - smoothstep(0.2, 0.55, r)));
-  float fil = fbm(rot(flowA) * q * 2.4 + vec2(0.0, uTime * 0.01));
-  float fil2 = fbm(rot(flowA) * q * 5.1 + 3.7 + vec2(uTime * 0.008, 0.0));
-  vec3 crimsonTone = mix(uCrimsonDeep, uCrimson, smoothstep(0.36, 0.6, r));
-  float shadowW = zone * smoothstep(0.18, 0.5, a) * (0.55 + 0.35 * fil) * uCrimsonAmt;
-  float ridge = smoothstep(0.42, 0.78, a) * (0.6 + 0.4 * fil2);
-  float crimsonW = zone * ridge * (0.7 + 0.3 * smoothstep(0.3, 0.62, fil)) * uCrimsonAmt;
-  float emberW = zone * smoothstep(0.74, 0.94, a) * smoothstep(0.62, 0.86, fil2) * uEmberAmt;
-  vec3 col = uInk;
-  col = mix(col, crimsonTone, clamp(shadowW, 0.0, 1.0));
-  col = mix(col, uCrimson, clamp(crimsonW * 1.15, 0.0, 1.0));
-  col = mix(col, uEmber, clamp(emberW, 0.0, 1.0));
-  col = mix(col, vec3(1.0, 0.95, 0.9), clamp(emberW * 0.2, 0.0, 0.2));
-
   // fine static print grain (never boils or jitters)
   float grainF = 0.965 + 0.07 * hash21(frag * 0.85);
   float outA = clamp(a * grainF, 0.0, 1.0);
-  vec3 outC = min(col * a * grainF, vec3(outA));
 
   // premultiplied output for the transparent canvas
-  outColor = vec4(outC, outA);
+  outColor = vec4(uInk * outA, outA);
 }`;
 
 /* ------------------------------------------------------------------ */
@@ -363,6 +312,18 @@ function mountHeroVortex() {
     }
     if (!gl) return false;
 
+    // Software GL (SwiftShader / llvmpipe in headless or GPU-less envs):
+    // skip the per-frame shader and show the static CSS artwork instead.
+    try {
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      const rn = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
+      if (/swiftshader|llvmpipe|softpipe|software/i.test(rn)) {
+        S.softwareGL = true;
+        S.staticMode = true;
+        return false;
+      }
+    } catch (e) {}
+
     const vs = compile(gl, gl.VERTEX_SHADER, VERT_SRC);
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
     if (!vs || !fs) return false;
@@ -393,11 +354,6 @@ function mountHeroVortex() {
       uWhite: gl.getUniformLocation(prog, "uWhite"),
       uBlack: gl.getUniformLocation(prog, "uBlack"),
       uInk: gl.getUniformLocation(prog, "uInk"),
-      uCrimson: gl.getUniformLocation(prog, "uCrimson"),
-      uCrimsonDeep: gl.getUniformLocation(prog, "uCrimsonDeep"),
-      uEmber: gl.getUniformLocation(prog, "uEmber"),
-      uCrimsonAmt: gl.getUniformLocation(prog, "uCrimsonAmt"),
-      uEmberAmt: gl.getUniformLocation(prog, "uEmberAmt"),
       uImgCx: gl.getUniformLocation(prog, "uImgCx"),
       uImgCy: gl.getUniformLocation(prog, "uImgCy"),
       uImgScaleY: gl.getUniformLocation(prog, "uImgScaleY"),
@@ -414,19 +370,11 @@ function mountHeroVortex() {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 
     const ink = hexToRgb(CONFIG.inkColor);
-    const crimson = hexToRgb(CONFIG.crimsonColor);
-    const crimsonDeep = hexToRgb(CONFIG.crimsonDeepColor);
-    const ember = hexToRgb(CONFIG.crimsonEmberColor);
     gl.uniform1f(S.u.uSplitR, CONFIG.splitR);
     gl.uniform1f(S.u.uFeather, CONFIG.feather);
     gl.uniform1f(S.u.uWhite, CONFIG.whiteThreshold);
     gl.uniform1f(S.u.uBlack, CONFIG.blackPoint);
     gl.uniform3f(S.u.uInk, ink[0], ink[1], ink[2]);
-    gl.uniform3f(S.u.uCrimson, crimson[0], crimson[1], crimson[2]);
-    gl.uniform3f(S.u.uCrimsonDeep, crimsonDeep[0], crimsonDeep[1], crimsonDeep[2]);
-    gl.uniform3f(S.u.uEmber, ember[0], ember[1], ember[2]);
-    gl.uniform1f(S.u.uCrimsonAmt, CONFIG.crimsonIntensity);
-    gl.uniform1f(S.u.uEmberAmt, CONFIG.crimsonEmberGlow);
     gl.uniform1f(S.u.uImgCx, CONFIG.imgCenterX);
     gl.uniform1f(S.u.uImgCy, CONFIG.imgCenterY);
     gl.uniform1f(S.u.uImgScaleY, IMG_SCALE_Y);
@@ -535,27 +483,14 @@ function mountHeroVortex() {
       "-webkit-mask-image:radial-gradient(ellipse 52% 30% at 49.3% 51.3%, #000 0%, #000 42%, rgba(0,0,0,.55) 62%, transparent 82%)",
       "mask-image:radial-gradient(ellipse 52% 30% at 49.3% 51.3%, #000 0%, #000 42%, rgba(0,0,0,.55) 62%, transparent 82%)",
     ].join(";");
-    // soft crimson ambient glow so the static fallback keeps the palette
-    const glow = document.createElement("div");
-    glow.setAttribute("aria-hidden", "true");
-    glow.style.cssText = [
-      "position:absolute",
-      "left:50%",
-      "top:" + ((S.autoY / Math.max(1, S.height)) * 100).toFixed(1) + "%",
-      "width:64%",
-      "height:34%",
-      "transform:translate(-50%,-50%)",
-      "pointer-events:none",
-      "z-index:0",
-      "border-radius:50%",
-      "mix-blend-mode:multiply",
-      "background:radial-gradient(ellipse at center, rgba(217,35,35,.18), rgba(217,35,35,.05) 45%, rgba(217,35,35,0) 72%)",
-    ].join(";");
-    hero.appendChild(glow);
-    S.fallbackGlow = glow;
-
     hero.appendChild(img);
     S.fallbackImg = img;
+    if (S.staticMode && S.stars.length) {
+      for (const st of S.stars) {
+        st.mode = "hold";
+        st.t = rng() * st.durHold;
+      }
+    }
     startLoop();
   }
 
@@ -583,7 +518,7 @@ function mountHeroVortex() {
     S.width = Math.max(320, Math.round(rect.width));
     S.height = Math.max(420, Math.round(rect.height));
     S.isMobile = S.width < 768;
-    S.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    S.dpr = Math.min(window.devicePixelRatio || 1, S.isMobile ? 1.5 : 2);
 
     glCanvas.width = Math.round(S.width * S.dpr);
     glCanvas.height = Math.round(S.height * S.dpr);
@@ -1139,7 +1074,7 @@ function mountHeroVortex() {
   }
 
   function tick(ts) {
-    if (!S.inView || !S.tabVisible || reduceMQ.matches) {
+    if (!S.inView || !S.tabVisible || reduceMQ.matches || S.staticMode) {
       S.rafId = 0;
       return;
     }
@@ -1152,7 +1087,7 @@ function mountHeroVortex() {
   }
 
   function startLoop() {
-    if (reduceMQ.matches) {
+    if (reduceMQ.matches || S.staticMode) {
       S.time = 0.9; // a pleasant static composition
       render(0);
       return;
