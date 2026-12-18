@@ -24,7 +24,8 @@
  */
 
 export const CONFIG = {
-  imageUrl: "/images/starshift-vortex.png",
+  imageUrl: "/images/starshift-vortex.webp", // 458 KB q88 WebP (same artwork)
+  imageFallbackUrl: "/images/starshift-vortex.png",
   mirror: false, // exact artwork orientation (bottom-left → top-right sweep)
 
   // Framing (fractions of the hero box; centerY < 0 = auto gap between
@@ -70,6 +71,10 @@ export const CONFIG = {
 const MATH_TAU = Math.PI * 2;
 const IMG_HALF_H = 1504 / 2725; // image half-height in disc-p units
 const IMG_SCALE_Y = 0.5 / IMG_HALF_H; // p.y → uv.y factor
+
+// Decoded artwork shared between mounts so a client-side page swap can
+// re-upload the texture instantly instead of refetching/decoding it.
+const artworkCache = { img: null };
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
@@ -127,6 +132,8 @@ uniform float uImgCy;
 uniform float uImgScaleY;
 uniform float uMirrorX;
 uniform float uOpacity;
+uniform float uLodBias;
+uniform float uTime;
 
 mat2 rot(float a) {
   float c = cos(a);
@@ -134,9 +141,17 @@ mat2 rot(float a) {
   return mat2(c, -s, s, c);
 }
 
+// cheap per-pixel hash for cinematic film grain
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
 // ink density from luminance: pure white and faint noise drop to 0
+// (LOD bias keeps the stipple crisp while mipmaps anti-alias minification)
 float inkAt(vec2 uv) {
-  float lum = dot(texture(uTex, uv).rgb, vec3(0.2126, 0.7152, 0.0722));
+  float lum = dot(texture(uTex, uv, uLodBias).rgb, vec3(0.2126, 0.7152, 0.0722));
   return smoothstep(uWhite, uBlack, 1.0 - lum);
 }
 
@@ -184,6 +199,12 @@ void main() {
 
   a = clamp(a * mask * uOpacity, 0.0, 1.0);
 
+  // cinematic film grain: fine, animated, infinite — modulates ink density
+  // on a ~24fps cadence so it reads as film, never as digital noise
+  float t = mod(floor(uTime * 24.0), 1024.0);
+  float grain = hash21(frag * 0.85 + vec2(t * 37.0, t * 17.0));
+  a = clamp(a * (0.90 + 0.16 * grain), 0.0, 1.0);
+
   // premultiplied output for the transparent canvas
   outColor = vec4(uInk * a, a);
 }`;
@@ -218,6 +239,10 @@ function mountHeroVortex() {
   else hero.appendChild(overlay);
 
   const octx = overlay.getContext("2d", { alpha: true });
+  if (octx) {
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = "high";
+  }
 
   const veil = document.createElement("div");
   veil.id = "ss-hero-veil";
@@ -322,6 +347,8 @@ function mountHeroVortex() {
       uImgScaleY: gl.getUniformLocation(prog, "uImgScaleY"),
       uMirrorX: gl.getUniformLocation(prog, "uMirrorX"),
       uOpacity: gl.getUniformLocation(prog, "uOpacity"),
+      uLodBias: gl.getUniformLocation(prog, "uLodBias"),
+      uTime: gl.getUniformLocation(prog, "uTime"),
     };
 
     gl.disable(gl.DEPTH_TEST);
@@ -341,6 +368,7 @@ function mountHeroVortex() {
     gl.uniform1f(S.u.uImgScaleY, IMG_SCALE_Y);
     gl.uniform1f(S.u.uMirrorX, CONFIG.mirror ? -1.0 : 1.0);
     gl.uniform1f(S.u.uOpacity, 1.0);
+    gl.uniform1f(S.u.uLodBias, -0.35);
 
     loadTexture(gl);
     S.webgl = true;
@@ -358,20 +386,41 @@ function mountHeroVortex() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     S.tex = tex;
 
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      if (!S.gl) return;
-      // full-resolution LINEAR sampling — crisp stipple, no mip fog
+    const upload = (img) => {
+      if (!S.gl || S.tex !== tex) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      // mipmaps tame minification aliasing (worst on mobile portrait);
+      // the shader trims them with a negative LOD bias to stay crisp
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
       S.imageReady = true;
     };
-    img.onerror = () => {
-      console.warn("[HeroVortex] artwork failed to load; using CSS fallback");
-      enableFallback();
+
+    // instant path after a client-side page swap
+    if (artworkCache.img && artworkCache.img.complete && artworkCache.img.naturalWidth) {
+      upload(artworkCache.img);
+      return;
+    }
+
+    const load = (src, onFail) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        artworkCache.img = img;
+        upload(img);
+      };
+      img.onerror = onFail;
+      img.src = src;
     };
-    img.src = CONFIG.imageUrl;
+
+    load(CONFIG.imageUrl, () => {
+      console.warn("[HeroVortex] WebP unavailable; falling back to the PNG artwork");
+      load(CONFIG.imageFallbackUrl, () => {
+        console.warn("[HeroVortex] artwork failed to load; using CSS fallback");
+        enableFallback();
+      });
+    });
   }
 
   function destroyWebGL() {
@@ -396,6 +445,10 @@ function mountHeroVortex() {
     img.alt = "";
     img.setAttribute("aria-hidden", "true");
     img.src = CONFIG.imageUrl;
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = CONFIG.imageFallbackUrl;
+    };
     const mirrorCss = CONFIG.mirror ? "scaleX(-1) " : "";
     img.style.cssText = [
       "position:absolute",
@@ -442,7 +495,7 @@ function mountHeroVortex() {
     S.width = Math.max(320, Math.round(rect.width));
     S.height = Math.max(420, Math.round(rect.height));
     S.isMobile = S.width < 768;
-    S.dpr = Math.min(window.devicePixelRatio || 1, S.isMobile ? 1.5 : 2);
+    S.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     glCanvas.width = Math.round(S.width * S.dpr);
     glCanvas.height = Math.round(S.height * S.dpr);
@@ -569,29 +622,40 @@ function mountHeroVortex() {
     return q / disc;
   }
 
-  // pre-rendered sparkle sprite: tapered 4-point arms + subtle diagonal
-  // shimmer arms + inner halo, filled with grainy stipple and gently
-  // perforated so it reads like ink dust rather than a flat vector fill
+  // pre-rendered sparkle sprite: long tapered 4-point arms, subtle diagonal
+  // shimmer arms (6-point feel on larger stars), soft halo with a dust ring,
+  // and a stippled grain fill so each star reads like ink dust
   function makeStarSprite(size) {
-    const SS = 3; // supersample so the grain stays crisp when scaled down
-    const px = Math.max(18, Math.ceil(size * SS));
+    const SS = 4; // supersample so the grain stays crisp when scaled down
+    const px = Math.max(24, Math.ceil(size * SS));
     const c = document.createElement("canvas");
     c.width = px;
     c.height = px;
     const g = c.getContext("2d");
     const half = px / 2;
-    const arm = half * 0.94;
-    const waist = arm * 0.06;
+    const arm = half * 0.96;
+    const waist = arm * 0.05;
 
     // faint halo
     const halo = g.createRadialGradient(half, half, 0, half, half, half);
-    halo.addColorStop(0, "rgba(24,24,27,0.16)");
-    halo.addColorStop(0.55, "rgba(24,24,27,0.05)");
+    halo.addColorStop(0, "rgba(24,24,27,0.10)");
+    halo.addColorStop(0.52, "rgba(24,24,27,0.03)");
     halo.addColorStop(1, "rgba(24,24,27,0)");
     g.fillStyle = halo;
     g.fillRect(0, 0, px, px);
 
-    // main 4-point silhouette
+    // surrounding stipple dust around the tips
+    g.fillStyle = "#18181b";
+    const surround = Math.round(px * 0.22);
+    for (let i = 0; i < surround; i++) {
+      const a = rng() * MATH_TAU;
+      const r = arm * (0.68 + rng() * 0.4);
+      g.globalAlpha = 0.04 + rng() * 0.1;
+      g.fillRect(half + Math.cos(a) * r, half + Math.sin(a) * r, rng() < 0.6 ? 1 : 2, 1);
+    }
+    g.globalAlpha = 1;
+
+    // main 4-point silhouette: long tapered arms, thin waist
     g.beginPath();
     g.moveTo(half, half - arm);
     g.quadraticCurveTo(half + waist, half - waist, half + arm, half);
@@ -599,46 +663,48 @@ function mountHeroVortex() {
     g.quadraticCurveTo(half - waist, half + waist, half - arm, half);
     g.quadraticCurveTo(half - waist, half - waist, half, half - arm);
     g.closePath();
-    g.fillStyle = "#18181b";
     g.fill();
 
     // subtle diagonal shimmer arms (6-point feel on larger stars)
-    if (px >= 30) {
-      const d = arm * 0.34;
+    if (px >= 34) {
+      const d = arm * 0.4;
       g.save();
-      g.globalAlpha = 0.4;
+      g.globalAlpha = 0.32;
       g.beginPath();
       for (let k = 0; k < 4; k++) {
         const ang = Math.PI / 4 + (k * Math.PI) / 2;
         const tx = half + Math.cos(ang) * d;
         const ty = half + Math.sin(ang) * d;
-        const px2 = half + Math.cos(ang - 0.5) * (d * 0.16);
-        const py2 = half + Math.sin(ang - 0.5) * (d * 0.16);
-        const qx = half + Math.cos(ang + 0.5) * (d * 0.16);
-        const qy = half + Math.sin(ang + 0.5) * (d * 0.16);
+        const ox = half + Math.cos(ang - 0.6) * (d * 0.1);
+        const oy = half + Math.sin(ang - 0.6) * (d * 0.1);
+        const qx = half + Math.cos(ang + 0.6) * (d * 0.1);
+        const qy = half + Math.sin(ang + 0.6) * (d * 0.1);
         g.moveTo(tx, ty);
-        g.quadraticCurveTo(px2, py2, half, half);
+        g.quadraticCurveTo(ox, oy, half, half);
         g.quadraticCurveTo(qx, qy, tx, ty);
       }
       g.fill();
       g.restore();
     }
 
-    // grain: punch tiny transparent specks through the ink silhouette,
-    // giving each star the same stippled film-grain texture as the vortex
+    // stipple grain: punch fine transparent specks through the ink so the
+    // star shares the film-grain texture of the vortex
     g.globalCompositeOperation = "destination-out";
-    for (let i = 0; i < 90; i++) {
-      g.globalAlpha = 0.12 + rng() * 0.5;
-      g.fillRect(rng() * px, rng() * px, 1, 1);
+    const specks = Math.round(px * 1.9);
+    for (let i = 0; i < specks; i++) {
+      const a = rng() * MATH_TAU;
+      const r = Math.pow(rng(), 0.5) * half;
+      g.globalAlpha = 0.18 + rng() * 0.55;
+      g.fillRect(half + Math.cos(a) * r, half + Math.sin(a) * r, rng() < 0.35 ? 2 : 1, 1);
     }
     // tiny soft bright core
-    const core = g.createRadialGradient(half, half, 0, half, half, arm * 0.16);
-    core.addColorStop(0, "rgba(255,255,255,0.5)");
+    const core = g.createRadialGradient(half, half, 0, half, half, arm * 0.14);
+    core.addColorStop(0, "rgba(255,255,255,0.55)");
     core.addColorStop(1, "rgba(255,255,255,0)");
     g.globalAlpha = 1;
     g.fillStyle = core;
     g.beginPath();
-    g.arc(half, half, arm * 0.16, 0, MATH_TAU);
+    g.arc(half, half, arm * 0.14, 0, MATH_TAU);
     g.fill();
     g.globalCompositeOperation = "source-over";
     return c;
@@ -802,9 +868,8 @@ function mountHeroVortex() {
         ? CONFIG.centerY * S.height
         : S.autoY;
 
-    const tiltDeg =
-      (overrides.tiltDeg !== null ? overrides.tiltDeg : CONFIG.tiltDeg) +
-      Math.sin(S.time * 0.23) * 0.4;
+    // the tilt never changes — the vortex keeps its opening wide angle
+    const tiltDeg = overrides.tiltDeg !== null ? overrides.tiltDeg : CONFIG.tiltDeg;
     const squash = overrides.squashY !== null ? overrides.squashY : CONFIG.squashY;
     const breathe = 1 + 0.015 * Math.sin(S.time * 0.62);
     const discScalePx = S.width * (S.isMobile ? CONFIG.mobileDiscScale : CONFIG.discScale) * 0.5 * breathe;
@@ -834,6 +899,7 @@ function mountHeroVortex() {
     gl.uniform1f(S.u.uSquash, L.squash);
     gl.uniform1f(S.u.uThetaIn, L.thetaIn);
     gl.uniform1f(S.u.uThetaOut, L.thetaOut);
+    gl.uniform1f(S.u.uTime, S.time);
 
     gl.bindTexture(gl.TEXTURE_2D, S.tex);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1143,8 +1209,14 @@ function mountHeroVortex() {
   };
 
   const ready = () => {
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot);
-    else boot();
+    // paint immediately; webfonts only affect the measured gap
+    boot();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        measure();
+        if (reduceMQ.matches) render(0);
+      });
+    }
   };
 
   function cleanup() {
@@ -1155,7 +1227,7 @@ function mountHeroVortex() {
     if (io) io.disconnect();
     glCanvas.removeEventListener("webglcontextlost", onContextLost);
     document.removeEventListener("visibilitychange", onVisibility);
-    window.removeEventListener("astro:after-swap", onAstroSwap);
+    document.removeEventListener("astro:after-swap", onAstroSwap);
     destroyWebGL();
     if (S.fallbackImg && S.fallbackImg.parentNode) S.fallbackImg.parentNode.removeChild(S.fallbackImg);
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -1167,7 +1239,7 @@ function mountHeroVortex() {
   }
 
   window.__ssHeroVortexCleanup = cleanup;
-  window.addEventListener("astro:after-swap", onAstroSwap);
+  document.addEventListener("astro:after-swap", onAstroSwap);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", ready, { once: true });
@@ -1185,7 +1257,7 @@ function bootHeroVortex() {
 }
 
 bootHeroVortex();
-window.addEventListener("astro:after-swap", () => {
+document.addEventListener("astro:after-swap", () => {
   // re-mount on client-side navigation once the new hero is in the DOM
   requestAnimationFrame(() => mountHeroVortex());
 });

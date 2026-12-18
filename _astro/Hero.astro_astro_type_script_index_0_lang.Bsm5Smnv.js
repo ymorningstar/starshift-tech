@@ -23,8 +23,8 @@ function a(){
     const step=2.1;
     for(let e=0;e<o.length-1;e++){
       const cur=o[e],nxt=o[e+1],at=e*step;
-      n.to(cur,{duration:.48,yPercent:-72,opacity:0,ease:"power2.in"},at)
-       .fromTo(nxt,{yPercent:72,opacity:0},{duration:.72,yPercent:0,opacity:1,ease:"power4.out"},at+.12);
+      n.to(cur,{duration:.3,yPercent:-72,opacity:0,ease:"power2.in"},at)
+       .fromTo(nxt,{yPercent:72,opacity:0},{duration:.68,yPercent:0,opacity:1,ease:"power4.out"},at+.3);
     }
     const resetAt=(o.length-1)*step;
     n.set(o[0],{yPercent:0,opacity:1},resetAt)
