@@ -11,27 +11,24 @@ function a(){
   if(window.__ssHeroIntro){window.__ssHeroIntro.kill();window.__ssHeroIntro=null}
   const s=new r(".hero .hero-heading",{type:"lines",linesClass:"split-child"});
   new r(".hero .hero-heading",{type:"lines",linesClass:"split-parent"});
+  const rotEl=h.querySelector(".rotator");
+  if(rotEl){rotEl.style.overflow="hidden"}
+  const o=Array.from(document.querySelectorAll(".hero .rotator > span"));
+  o.forEach((el,idx)=>{t.set(el,{opacity:idx===0?1:0,yPercent:0})});
   const intro=t.timeline().from(s.lines,{duration:1.05,yPercent:100,ease:"power4",stagger:.1}).set(".hero .hero-heading",{visibility:"visible"},"<");
   window.__ssHeroIntro=intro;
   intro.then(()=>{
-    const o=document.querySelectorAll(".hero .rotator > span");
-    if(!o.length)return;
-    let n=t.timeline({repeat:-1,delay:2.2});
-    n.timeScale(.5);
-    for(let e=0;e<o.length;e++){
-      let l=e-1,i=t.timeline();
-      if(e!==0){
-        t.set(o[e],{opacity:1});
-        i.from(o[e],{duration:1,yPercent:100,opacity:0,ease:"power4.out"});
-      }else{
-        l+=1;
-        t.set(o[0],{opacity:1,yPercent:0});
-      }
-      if(e!==o.length-1){
-        i.to(o[e],{duration:1,yPercent:-100,opacity:0,ease:"power4.out"});
-      }
-      n.add(i,l);
+    if(o.length<2)return;
+    const n=t.timeline({repeat:-1,delay:2.2});
+    const step=2.1;
+    for(let e=0;e<o.length-1;e++){
+      const cur=o[e],nxt=o[e+1],at=e*step;
+      n.to(cur,{duration:.48,yPercent:-72,opacity:0,ease:"power2.in"},at)
+       .fromTo(nxt,{yPercent:72,opacity:0},{duration:.72,yPercent:0,opacity:1,ease:"power4.out"},at+.12);
     }
+    const resetAt=(o.length-1)*step;
+    n.set(o[0],{yPercent:0,opacity:1},resetAt)
+     .set(o[o.length-1],{yPercent:0,opacity:0},resetAt);
     window.__ssHeroRotator=n;
   });
   const c=document.getElementById("go-projects-button");
