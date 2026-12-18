@@ -6,7 +6,8 @@ t.registerPlugin(d,r,p);
 
 function a(){
   const h=document.querySelector(".hero .hero-heading");
-  if(!h)return;
+  if(!h||h.dataset.ssInit)return;
+  h.dataset.ssInit="1";
   if(window.__ssHeroRotator){window.__ssHeroRotator.kill();window.__ssHeroRotator=null}
   if(window.__ssHeroIntro){window.__ssHeroIntro.kill();window.__ssHeroIntro=null}
   const s=new r(".hero .hero-heading",{type:"lines",linesClass:"split-child"});
