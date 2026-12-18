@@ -790,7 +790,7 @@ void main() {
   float b = texture(uDye, vUv - vec2(0.0, uTexelSize.y)).r;
   float edge = length(vec2(r - l, t - b));
   // Beer-Lambert absorption: optical depth from dye density
-  float a = 1.0 - exp(-d * 0.72);
+  float a = 1.0 - exp(-d * 1.0);
   vec3 tint = mix(uFar, uMid, smoothstep(0.05, 0.5, d));
   tint = mix(tint, uDeep, smoothstep(0.55, 1.4, d));
   // watercolor edge pooling: darker pigment rims where the gradient is sharp
@@ -800,7 +800,7 @@ void main() {
   float ember = smoothstep(1.1, 1.9, d) * smoothstep(0.55, 0.95, edge * 4.0);
   tint = mix(tint, uEmber, clamp(ember, 0.0, 0.55));
   // subtle static paper grain
-  a *= 0.93 + 0.12 * hash21(gl_FragCoord.xy * 0.8);
+  a *= 0.78 + 0.42 * hash21(floor(gl_FragCoord.xy * 0.7));
   a = clamp(a, 0.0, 1.0) * uOpacity;
   outColor = vec4(tint * a, a);
 }`;
@@ -924,7 +924,7 @@ void main() {
       progs, u, vao, velocity, dye, divergence, curl, pressure,
       simRes, dyeRes,
       emitters: [],
-      nextRandom: 0,
+      nextRandom: -2,
       time: 0,
     };
 
@@ -988,64 +988,160 @@ void main() {
     fluidBlit(f.velocity.write);
     f.velocity.swap();
     // dye splat (scalar density in R)
-    gl.uniform1f(u.splat.uRadius, radius * 2.6);
+    gl.uniform1f(u.splat.uRadius, radius * 1.5);
     gl.uniform3f(u.splat.uColor, dyeAmt, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, f.dye.read.tex);
     fluidBlit(f.dye.write);
     f.dye.swap();
   }
 
+  function bez3(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    const a = u * u * u;
+    const b = 3 * u * u * t;
+    const c = 3 * u * t * t;
+    const d = t * t * t;
+    return [
+      a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
+      a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1],
+    ];
+  }
+
   function fluidEmitters(dt, L, tNow) {
     const f = S.fluid;
-    const aspect = S.width / S.height;
-    const c = fluidCenter(L);
-    // ----- primary evolving stream near the top-left StarShift logo -----
-    const lx = S.width * (0.12 + 0.035 * Math.sin(tNow * 0.37) + 0.016 * Math.sin(tNow * 0.91 + 1.7));
-    const ly = S.height * (0.1 + 0.028 * Math.sin(tNow * 0.47 + 0.8) + 0.012 * Math.sin(tNow * 1.13));
-    // meander then aim at the core with a tangential curl
-    let ang = Math.atan2(L.cy - ly, L.cx - lx);
-    ang += 0.42 + 0.3 * Math.sin(tNow * 0.29 + 0.4);
-    const spd = 0.5 + 0.18 * Math.sin(tNow * 0.61);
-    const rate = 0.42 + 0.13 * Math.sin(tNow * 0.53 + 1.1);
-    const rad = (S.isMobile ? 0.0017 : 0.002) * (0.85 + 0.25 * Math.sin(tNow * 0.71));
-    emitSplat(lx, ly, Math.cos(ang) * spd * dt * 3.2, Math.sin(ang) * spd * dt * 3.2, rate * dt * 9.0 * (S.isMobile ? 0.55 : 1), rad);
+    const cx = L.cx;
+    const cy = L.cy;
 
-    // ----- random perimeter emitters -----
+    // ---- primary brush: slowly sweeps logo -> curve -> into the core ----
+    const dur = S.isMobile ? 11.0 : 13.5;
+    const cyc = tNow + 16.0;
+    const p = (((cyc % dur) + dur) % dur) / dur;
+    {
+      const P0 = [
+        S.width * 0.085 + 16 * Math.sin(tNow * 0.21),
+        S.height * 0.1 + 9 * Math.sin(tNow * 0.33 + 1.0),
+      ];
+      const P1 = [S.width * 0.075, S.height * 0.37];
+      const P2 = [S.width * 0.27 + 24 * Math.sin(tNow * 0.27), S.height * 0.48];
+      const P3 = [cx, cy];
+      const pt = bez3(P0, P1, P2, P3, p);
+      const pt2 = bez3(P0, P1, P2, P3, Math.min(1, p + 0.012));
+      let tx = pt2[0] - pt[0];
+      let ty = pt2[1] - pt[1];
+      const tl = Math.hypot(tx, ty) || 1;
+      tx /= tl;
+      ty /= tl;
+      const me =
+        Math.sin(tNow * 0.8 + p * 7.0) * 10 + Math.sin(tNow * 0.43 + p * 13.0) * 5;
+      const sx = pt[0] - ty * me;
+      const sy = pt[1] + tx * me;
+      const env =
+        smoothstep(clamp(p / 0.05, 0, 1)) * (1 - smoothstep(clamp((p - 0.96) / 0.04, 0, 1)));
+      const rad = S.isMobile ? 0.0013 : 0.00095;
+      emitSplat(
+        sx,
+        sy,
+        tx * 0.18 * dt * 4.0,
+        ty * 0.18 * dt * 4.0,
+        1.45 * dt * 2.3 * env,
+        rad
+      );
+      // scattered cosmic dust droplets peeling off the stream
+      if (Math.random() < 0.55) {
+        const off = (Math.random() - 0.5) * 78;
+        emitSplat(
+          sx - ty * off,
+          sy + tx * off,
+          0,
+          0,
+          0.42 * dt * 2.3 * env * Math.random(),
+          rad * 0.42
+        );
+      }
+    }
+
+    // ---- random perimeter brushes: random curve -> into the core ------
     const maxRand = S.isMobile ? 1 : 2;
     f.emitters = f.emitters.filter((e) => tNow - e.born < e.dur);
     if (f.emitters.length < maxRand && tNow >= f.nextRandom) {
       const side = Math.floor(Math.random() * 4);
-      let px = 0;
-      let py = 0;
-      if (side === 0) { px = S.width * (0.08 + Math.random() * 0.84); py = S.height * 0.04; } // top
-      else if (side === 1) { px = S.width * 0.96; py = S.height * (0.1 + Math.random() * 0.8); } // right
-      else if (side === 2) { px = S.width * (0.06 + Math.random() * 0.88); py = S.height * 0.96; } // bottom
-      else { px = S.width * 0.04; py = S.height * (0.12 + Math.random() * 0.76); } // left
+      let px;
+      let py;
+      if (side === 0) {
+        px = S.width * (0.1 + Math.random() * 0.8);
+        py = S.height * 0.02;
+      } else if (side === 1) {
+        px = S.width * 0.98;
+        py = S.height * (0.12 + Math.random() * 0.76);
+      } else if (side === 2) {
+        px = S.width * (0.1 + Math.random() * 0.8);
+        py = S.height * 0.97;
+      } else {
+        px = S.width * 0.02;
+        py = S.height * (0.14 + Math.random() * 0.72);
+      }
+      const dx = cx - px;
+      const dy = cy - py;
+      const dl = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dl;
+      const ny = dx / dl;
+      const bend = (Math.random() - 0.5) * 0.8 * dl;
       f.emitters.push({
-        px, py,
+        P0: [px, py],
+        P1: [
+          px + dx * 0.33 + nx * bend * 0.6,
+          py + dy * 0.33 + ny * bend * 0.6,
+        ],
+        P2: [
+          px + dx * 0.68 - nx * bend * 0.4 + (Math.random() - 0.5) * 70,
+          py + dy * 0.68 - ny * bend * 0.4 + (Math.random() - 0.5) * 45,
+        ],
+        P3: [cx, cy],
         born: tNow,
-        dur: 4 + Math.random() * 5,
-        swirl: (Math.random() - 0.5) * 1.1,
-        spd: 0.45 + Math.random() * 0.3,
-        rate: 0.24 + Math.random() * 0.14,
+        dur: 8 + Math.random() * 6,
         wob: Math.random() * 100,
+        rad: (S.isMobile ? 0.00125 : 0.0008) * (0.8 + Math.random() * 0.5),
+        strength: 0.62 + Math.random() * 0.38,
       });
-      f.nextRandom = tNow + 1.2 + Math.random() * 2.4;
+      f.nextRandom = tNow + 1.4 + Math.random() * 2.6;
     }
     for (const e of f.emitters) {
       const age = tNow - e.born;
-      const env = Math.sin(Math.PI * clamp(age / e.dur, 0, 1));
+      const p2 = clamp(age / e.dur, 0, 1);
+      const env =
+        smoothstep(clamp(p2 / 0.06, 0, 1)) *
+        (1 - smoothstep(clamp((p2 - 0.93) / 0.07, 0, 1)));
       if (env <= 0.02) continue;
-      const wobX = Math.sin(tNow * 0.6 + e.wob) * 26;
-      const wobY = Math.cos(tNow * 0.5 + e.wob * 1.3) * 22;
-      const px = e.px + wobX;
-      const py = e.py + wobY;
-      let ang = Math.atan2(L.cy - py, L.cx - px) + e.swirl + 0.25 * Math.sin(tNow * 0.5 + e.wob);
-      const rad = (S.isMobile ? 0.002 : 0.0014) * (0.8 + 0.4 * Math.sin(tNow * 0.9 + e.wob));
-      emitSplat(px, py, Math.cos(ang) * e.spd * dt * 3.2 * env, Math.sin(ang) * e.spd * dt * 3.2 * env, e.rate * dt * 9.0 * env, rad);
+      const pt = bez3(e.P0, e.P1, e.P2, e.P3, p2);
+      const pt2 = bez3(e.P0, e.P1, e.P2, e.P3, Math.min(1, p2 + 0.015));
+      let tx = pt2[0] - pt[0];
+      let ty = pt2[1] - pt[1];
+      const tl = Math.hypot(tx, ty) || 1;
+      tx /= tl;
+      ty /= tl;
+      const me = Math.sin(tNow * 0.7 + e.wob + p2 * 8) * 22 * Math.sin(Math.PI * p2);
+      const sx = pt[0] - ty * me;
+      const sy = pt[1] + tx * me;
+      emitSplat(
+        sx,
+        sy,
+        tx * 0.17 * dt * 4.0,
+        ty * 0.17 * dt * 4.0,
+        0.95 * dt * 2.3 * env * e.strength,
+        e.rad
+      );
+      if (Math.random() < 0.45) {
+        const off = (Math.random() - 0.5) * 64;
+        emitSplat(
+          sx - ty * off,
+          sy + tx * off,
+          0,
+          0,
+          0.36 * dt * 2.3 * env * e.strength * Math.random(),
+          e.rad * 0.42
+        );
+      }
     }
-    void aspect;
-    void c;
   }
 
   function fluidStep(dt, L, tNow) {
@@ -1089,8 +1185,8 @@ void main() {
       gl.uniform1f(u.gravity.uAspect, S.width / S.height);
       gl.uniform1f(u.gravity.uTilt, L.tiltRad);
       gl.uniform1f(u.gravity.uSquash, L.squash);
-      gl.uniform1f(u.gravity.uPull, 1.8);
-      gl.uniform1f(u.gravity.uSwirl, 1.25);
+      gl.uniform1f(u.gravity.uPull, 0.5);
+      gl.uniform1f(u.gravity.uSwirl, 0.55);
       gl.uniform1f(u.gravity.uDt, dt);
       fluidBlit(f.velocity.write);
       f.velocity.swap();
@@ -1109,7 +1205,7 @@ void main() {
       setTexel(p, f.velocity.read);
       bindTex(p, "uVelocity", 0, f.velocity.read);
       bindTex(p, "uCurl", 1, f.curl);
-      gl.uniform1f(u.vorticity.uCurlStrength, 36.0);
+      gl.uniform1f(u.vorticity.uCurlStrength, 22.0);
       gl.uniform1f(u.vorticity.uDt, dt);
       fluidBlit(f.velocity.write);
       f.velocity.swap();
@@ -1159,7 +1255,7 @@ void main() {
       bindTex(p, "uVelocity", 0, f.velocity.read);
       bindTex(p, "uSource", 1, f.velocity.read);
       gl.uniform1f(u.advect.uDt, dt);
-      gl.uniform1f(u.advect.uDissipation, 0.12);
+      gl.uniform1f(u.advect.uDissipation, 0.32);
       fluidBlit(f.velocity.write);
       f.velocity.swap();
     }
@@ -1185,7 +1281,7 @@ void main() {
       bindTex(p, "uVelocity", 0, f.velocity.read);
       bindTex(p, "uSource", 1, f.dye.read);
       gl.uniform1f(u.advect.uDt, dt);
-      gl.uniform1f(u.advect.uDissipation, S.isMobile ? 0.22 : 0.11);
+      gl.uniform1f(u.advect.uDissipation, S.isMobile ? 0.36 : 0.3);
       fluidBlit(f.dye.write);
       f.dye.swap();
     }
@@ -1208,13 +1304,12 @@ void main() {
     gl.bindVertexArray(null);
   }
 
-  function fluidRender() {
+  function fluidRender(scale) {
     const f = S.fluid;
     const gl = S.gl;
     if (!f) return;
     const u = f.u;
     gl.bindVertexArray(f.vao);
-    gl.disable(gl.BLEND);
     gl.useProgram(f.progs.display);
     gl.uniform2f(gl.getUniformLocation(f.progs.display, "texelSize"), f.dye.texelX, f.dye.texelY);
     const far = [0.91, 0.42, 0.42];
@@ -1225,7 +1320,7 @@ void main() {
     gl.uniform3f(u.display.uMid, mid[0], mid[1], mid[2]);
     gl.uniform3f(u.display.uDeep, deep[0], deep[1], deep[2]);
     gl.uniform3f(u.display.uEmber, ember[0], ember[1], ember[2]);
-    gl.uniform1f(u.display.uOpacity, CONFIG.inflowOpacity * (S.isMobile ? 0.62 : 1));
+    gl.uniform1f(u.display.uOpacity, CONFIG.inflowOpacity * (S.isMobile ? 0.62 : 1) * (scale == null ? 1 : scale));
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, f.dye.read.tex);
     gl.uniform1i(u.display.uDye, 0);
@@ -1773,6 +1868,13 @@ void main() {
     gl.uniform1f(S.u.uTime, S.time);
     gl.bindTexture(gl.TEXTURE_2D, S.tex);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 3) foreground wisps sweeping across the rim (true 3D depth feel)
+    if (S.fluid) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      fluidRender(0.68);
+    }
     gl.disable(gl.BLEND);
   }
 
