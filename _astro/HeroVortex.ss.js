@@ -58,8 +58,8 @@ export const CONFIG = {
   crimsonColor: "#D92323",
   crimsonDeepColor: "#7A0E16",
   crimsonEmberColor: "#FF7852",
-  crimsonIntensity: 0.85, // 0 = pure charcoal, 1.4 = heavily crimson
-  crimsonEmberGlow: 0.6, // hot ember highlights on plasma ridges
+  crimsonIntensity: 0.0, // 0 = pure charcoal ink (red disabled in the vortex)
+  crimsonEmberGlow: 0.0, // ember highlights disabled with the crimson layer
 
   // Atmosphere
   grainOpacity: 0.05,
@@ -69,8 +69,8 @@ export const CONFIG = {
   veilColor: "#ffffff",
 
   // Canvas 2D layer budgets (fc10dfc procedural star system)
-  starCount: 34,
-  mobileStarCount: 24,
+  starCount: 24,
+  mobileStarCount: 16,
   dustCount: 80,
   glintCount: 26,
 };
@@ -710,54 +710,81 @@ function mountHeroVortex() {
     return q / disc;
   }
 
-  // pre-rendered sparkle sprite: long tapered 4-point arms, subtle diagonal
-  // shimmer arms (6-point feel on larger stars), soft halo with a dust ring,
-  // and a stippled grain fill so each star reads like ink dust
+  // shared fine film-grain noise tile: dark + light specks stamped onto every
+  // star so each sparkle carries visible stipple noise, not a flat vector fill
+  let starGrainTile = null;
+  function getStarGrainTile() {
+    if (starGrainTile) return starGrainTile;
+    const tile = document.createElement("canvas");
+    tile.width = 64;
+    tile.height = 64;
+    const c = tile.getContext("2d");
+    const rr = mulberry32(90210);
+    for (let i = 0; i < 560; i++) {
+      const x = rr() * 64;
+      const y = rr() * 64;
+      const r = rr();
+      if (r < 0.55) {
+        c.fillStyle = "rgba(6,6,8," + (0.28 + rr() * 0.5).toFixed(3) + ")";
+      } else {
+        c.fillStyle = "rgba(255,255,255," + (0.22 + rr() * 0.5).toFixed(3) + ")";
+      }
+      const sz = rr() < 0.72 ? 1 : 2;
+      c.fillRect(x, y, sz, sz);
+    }
+    starGrainTile = tile;
+    return tile;
+  }
+
+  // pre-rendered sparkle sprite: long tapered 4-point arms with a hand-drawn
+  // lean, subtle diagonal shimmer arms, soft halo with a dust ring, and a
+  // stamped film-grain noise + punched stipple so every star reads like ink
   function makeStarSprite(size) {
     const SS = 4; // supersample so the grain stays crisp when scaled down
-    const px = Math.max(24, Math.ceil(size * SS));
+    const px = Math.max(28, Math.ceil(size * SS));
     const c = document.createElement("canvas");
     c.width = px;
     c.height = px;
     const g = c.getContext("2d");
     const half = px / 2;
-    const arm = half * 0.96;
-    const waist = arm * 0.05;
+    const arm = half * (0.92 + rng() * 0.06);
+    const waist = arm * (0.045 + rng() * 0.02);
+    const lean = 0;
 
-    // faint halo
+    // soft halo
     const halo = g.createRadialGradient(half, half, 0, half, half, half);
-    halo.addColorStop(0, "rgba(24,24,27,0.10)");
-    halo.addColorStop(0.52, "rgba(24,24,27,0.03)");
+    halo.addColorStop(0, "rgba(24,24,27,0.16)");
+    halo.addColorStop(0.46, "rgba(24,24,27,0.05)");
     halo.addColorStop(1, "rgba(24,24,27,0)");
     g.fillStyle = halo;
     g.fillRect(0, 0, px, px);
 
     // surrounding stipple dust around the tips
     g.fillStyle = "#18181b";
-    const surround = Math.round(px * 0.22);
+    const surround = Math.round(px * 0.3);
     for (let i = 0; i < surround; i++) {
-      const a = rng() * MATH_TAU;
-      const r = arm * (0.68 + rng() * 0.4);
-      g.globalAlpha = 0.04 + rng() * 0.1;
-      g.fillRect(half + Math.cos(a) * r, half + Math.sin(a) * r, rng() < 0.6 ? 1 : 2, 1);
+      const a2 = rng() * MATH_TAU;
+      const r = arm * (0.62 + rng() * 0.48);
+      g.globalAlpha = 0.05 + rng() * 0.13;
+      g.fillRect(half + Math.cos(a2) * r, half + Math.sin(a2) * r, rng() < 0.6 ? 1 : 2, 1);
     }
     g.globalAlpha = 1;
 
-    // main 4-point silhouette: long tapered arms, thin waist
+    // main 4-point silhouette: long tapered arms, thin waist, slight lean
     g.beginPath();
-    g.moveTo(half, half - arm);
-    g.quadraticCurveTo(half + waist, half - waist, half + arm, half);
-    g.quadraticCurveTo(half + waist, half + waist, half, half + arm);
-    g.quadraticCurveTo(half - waist, half + waist, half - arm, half);
-    g.quadraticCurveTo(half - waist, half - waist, half, half - arm);
+    g.moveTo(half + lean, half - arm);
+    g.quadraticCurveTo(half + waist, half - waist, half + arm, half - lean);
+    g.quadraticCurveTo(half + waist, half + waist, half - lean, half + arm);
+    g.quadraticCurveTo(half - waist, half + waist, half - arm, half + lean);
+    g.quadraticCurveTo(half - waist, half - waist, half + lean, half - arm);
     g.closePath();
     g.fill();
 
-    // subtle diagonal shimmer arms (6-point feel on larger stars)
-    if (px >= 34) {
-      const d = arm * 0.4;
+    // diagonal shimmer arms (8-point feel on larger stars)
+    if (px >= 32) {
+      const d = arm * (0.38 + rng() * 0.12);
       g.save();
-      g.globalAlpha = 0.32;
+      g.globalAlpha = 0.36;
       g.beginPath();
       for (let k = 0; k < 4; k++) {
         const ang = Math.PI / 4 + (k * Math.PI) / 2;
@@ -775,24 +802,34 @@ function mountHeroVortex() {
       g.restore();
     }
 
-    // stipple grain: punch fine transparent specks through the ink so the
-    // star shares the film-grain texture of the vortex
+    // film-grain noise stamped only onto the inked silhouette
+    g.globalCompositeOperation = "source-atop";
+    g.save();
+    const tile = getStarGrainTile();
+    g.translate(-Math.floor(rng() * tile.width), -Math.floor(rng() * tile.height));
+    g.fillStyle = g.createPattern(tile, "repeat");
+    g.globalAlpha = 0.85;
+    g.fillRect(0, 0, px + tile.width, px + tile.height);
+    g.restore();
+
+    // punched stipple holes: coarse enough to stay visible at render size
     g.globalCompositeOperation = "destination-out";
-    const specks = Math.round(px * 1.9);
+    const specks = Math.round(px * 1.15);
     for (let i = 0; i < specks; i++) {
-      const a = rng() * MATH_TAU;
+      const a3 = rng() * MATH_TAU;
       const r = Math.pow(rng(), 0.5) * half;
-      g.globalAlpha = 0.18 + rng() * 0.55;
-      g.fillRect(half + Math.cos(a) * r, half + Math.sin(a) * r, rng() < 0.35 ? 2 : 1, 1);
+      g.globalAlpha = 0.24 + rng() * 0.5;
+      const sz = rng() < 0.28 ? 3 : rng() < 0.55 ? 2 : 1;
+      g.fillRect(half + Math.cos(a3) * r, half + Math.sin(a3) * r, sz, sz);
     }
     // tiny soft bright core
-    const core = g.createRadialGradient(half, half, 0, half, half, arm * 0.14);
-    core.addColorStop(0, "rgba(255,255,255,0.55)");
+    const core = g.createRadialGradient(half, half, 0, half, half, arm * 0.16);
+    core.addColorStop(0, "rgba(255,255,255,0.62)");
     core.addColorStop(1, "rgba(255,255,255,0)");
     g.globalAlpha = 1;
     g.fillStyle = core;
     g.beginPath();
-    g.arc(half, half, arm * 0.14, 0, MATH_TAU);
+    g.arc(half, half, arm * 0.16, 0, MATH_TAU);
     g.fill();
     g.globalCompositeOperation = "source-over";
     return c;
@@ -808,13 +845,14 @@ function mountHeroVortex() {
       if (discRadiusPx(x, y) < 0.58) continue; // keep the funnel clean
       break;
     }
-    const size = 6 + rng() * 12;
+    const size = 9 + rng() * 16;
     return {
       x,
       y,
       size,
+      rot: 0,
       sprite: makeStarSprite(size),
-      maxAlpha: 0.3 + rng() * 0.6,
+      maxAlpha: 0.42 + rng() * 0.52,
       vx: (rng() - 0.5) * 5,
       vy: (rng() - 0.5) * 4,
       phase: rng() * MATH_TAU,
@@ -924,6 +962,7 @@ function mountHeroVortex() {
         st.x = fresh.x;
         st.y = fresh.y;
         st.size = fresh.size;
+        st.rot = fresh.rot;
         st.sprite = fresh.sprite;
         st.maxAlpha = fresh.maxAlpha;
         st.vx = fresh.vx;
@@ -1059,7 +1098,11 @@ function mountHeroVortex() {
       if (alpha <= 0.012) continue;
       const s = st.size;
       octx.globalAlpha = alpha;
-      octx.drawImage(st.sprite, st.x - s / 2, st.y - s / 2, s, s);
+      octx.save();
+      octx.translate(st.x, st.y);
+      if (st.rot) octx.rotate(st.rot);
+      octx.drawImage(st.sprite, -s / 2, -s / 2, s, s);
+      octx.restore();
     }
     octx.globalAlpha = 1;
 
