@@ -41,7 +41,7 @@ export const CONFIG = {
   tiltDeg: 20.4, // artwork diagonal: bottom-left → top-right (rigid orbit)
   squashY: 0.322,
   discScale: 1.1, // displayed image width / hero width (desktop)
-  mobileDiscScale: 1.38,
+  mobileDiscScale: 1.66,
 
   // Orbital motion (rigid, single cohesive orbit)
   spinSpeed: 0.085, // rad/s
