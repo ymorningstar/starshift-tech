@@ -26,6 +26,12 @@
 const CONFIG = {
   imageUrl: "/images/starshift-vortex.webp", // 458 KB q88 WebP (same artwork)
   imageFallbackUrl: "/images/starshift-vortex.png",
+  // Light static fallback (software GL / no WebGL / reduced motion)
+  fallbackImageUrl: "/images/starshift-vortex-fallback-960.webp",
+  fallbackAvifSrcSet:
+    "/images/starshift-vortex-fallback-480.avif 480w, /images/starshift-vortex-fallback-960.avif 960w, /images/starshift-vortex-fallback-1440.avif 1440w",
+  fallbackWebpSrcSet:
+    "/images/starshift-vortex-fallback-480.webp 480w, /images/starshift-vortex-fallback-960.webp 960w, /images/starshift-vortex-fallback-1440.webp 1440w",
   mirror: false, // exact artwork orientation (bottom-left → top-right sweep)
 
   // Framing (fractions of the hero box; centerY < 0 = auto gap between
@@ -280,6 +286,7 @@ function mountHeroVortex() {
     glintSprite: null,
     fallbackGlow: null,
     fallbackImg: null,
+    fallbackEl: null,
   };
 
   const rng = mulberry32(20261217);
@@ -317,7 +324,8 @@ function mountHeroVortex() {
     try {
       const dbg = gl.getExtension("WEBGL_debug_renderer_info");
       const rn = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
-      if (/swiftshader|llvmpipe|softpipe|software/i.test(rn)) {
+      const forceStatic = /[?&]vortexFallback=1/.test(window.location.search);
+      if (forceStatic || /swiftshader|llvmpipe|softpipe|software/i.test(rn)) {
         S.softwareGL = true;
         S.staticMode = true;
         return false;
@@ -458,21 +466,16 @@ function mountHeroVortex() {
     destroyWebGL();
     glCanvas.style.display = "none";
 
-    const img = document.createElement("img");
-    img.alt = "";
-    img.setAttribute("aria-hidden", "true");
-    img.src = CONFIG.imageUrl;
-    img.onerror = () => {
-      img.onerror = null;
-      img.src = CONFIG.imageFallbackUrl;
-    };
     const mirrorCss = CONFIG.mirror ? "scaleX(-1) " : "";
-    img.style.cssText = [
+    const wrap = document.createElement("picture");
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.style.cssText = [
       "position:absolute",
       "left:50%",
-      "top:52%",
-      "width:" + Math.round(CONFIG.discScale * 100) + "%",
+      "top:" + ((S.autoY / Math.max(1, S.height)) * 100).toFixed(1) + "%",
+      "width:" + Math.round((S.isMobile ? CONFIG.mobileDiscScale : CONFIG.discScale) * 100) + "%",
       "max-width:none",
+      "display:block",
       "height:auto",
       "transform:translate(-50%,-50%) " + mirrorCss,
       "transform-origin:center",
@@ -483,7 +486,32 @@ function mountHeroVortex() {
       "-webkit-mask-image:radial-gradient(ellipse 52% 30% at 49.3% 51.3%, #000 0%, #000 42%, rgba(0,0,0,.55) 62%, transparent 82%)",
       "mask-image:radial-gradient(ellipse 52% 30% at 49.3% 51.3%, #000 0%, #000 42%, rgba(0,0,0,.55) 62%, transparent 82%)",
     ].join(";");
-    hero.appendChild(img);
+
+    const srcAvif = document.createElement("source");
+    srcAvif.type = "image/avif";
+    srcAvif.srcset = CONFIG.fallbackAvifSrcSet;
+    srcAvif.sizes = "100vw";
+
+    const img = document.createElement("img");
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    img.decoding = "async";
+    img.fetchPriority = "high";
+    img.sizes = "100vw";
+    img.srcset = CONFIG.fallbackWebpSrcSet;
+    img.src = CONFIG.fallbackImageUrl;
+    img.style.cssText = "display:block;width:100%;height:auto;";
+    img.onerror = () => {
+      img.onerror = null;
+      img.removeAttribute("srcset");
+      img.removeAttribute("sizes");
+      img.src = CONFIG.imageFallbackUrl;
+    };
+
+    wrap.appendChild(srcAvif);
+    wrap.appendChild(img);
+    hero.appendChild(wrap);
+    S.fallbackEl = wrap;
     S.fallbackImg = img;
     if (S.staticMode && S.stars.length) {
       for (const st of S.stars) {
@@ -495,11 +523,11 @@ function mountHeroVortex() {
   }
 
   function updateFallback() {
-    const img = S.fallbackImg;
-    if (!img) return;
+    const el = S.fallbackEl;
+    if (!el) return;
     const scale = 1 + 0.012 * Math.sin(S.time * 0.7);
     const mirrorCss = CONFIG.mirror ? "scaleX(-1) " : "";
-    img.style.transform =
+    el.style.transform =
       "translate(-50%,-50%) " + mirrorCss + "scale(" + scale.toFixed(4) + ")";
   }
 
@@ -1314,7 +1342,8 @@ function mountHeroVortex() {
     document.removeEventListener("visibilitychange", onVisibility);
     document.removeEventListener("astro:after-swap", onAstroSwap);
     destroyWebGL();
-    if (S.fallbackImg && S.fallbackImg.parentNode) S.fallbackImg.parentNode.removeChild(S.fallbackImg);
+    if (S.fallbackEl && S.fallbackEl.parentNode) S.fallbackEl.parentNode.removeChild(S.fallbackEl);
+    else if (S.fallbackImg && S.fallbackImg.parentNode) S.fallbackImg.parentNode.removeChild(S.fallbackImg);
     if (S.fallbackGlow && S.fallbackGlow.parentNode) S.fallbackGlow.parentNode.removeChild(S.fallbackGlow);
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     if (veil && veil.parentNode) veil.parentNode.removeChild(veil);

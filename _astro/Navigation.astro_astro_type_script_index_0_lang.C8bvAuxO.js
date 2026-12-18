@@ -139,7 +139,7 @@ function u(){
       if(window.scrollY>200&&!a&&!t)collapseNav();
       else if(window.scrollY<=200&&t)expandNav();
     };
-    if(window.scrollY>200)collapseNav();
+    if(window.scrollY>200){e.classList.add("collapsed");navWrap?.classList.add("collapsed");others.forEach(li=>{li.style.pointerEvents="none"});tl.progress(1);t=!0;}
     cEl.addEventListener("mouseenter",onEnter);
     cEl.addEventListener("mouseleave",onLeave);
     window.addEventListener("scroll",onScroll,{passive:!0});

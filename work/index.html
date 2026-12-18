@@ -19,7 +19,7 @@
 <link rel="alternate" hreflang="x-default" href="https://starshift.tech/work/">
 <link rel="alternate" type="application/rss+xml" title="StarShift Engineering RSS" href="https://starshift.tech/rss.xml">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Midnight.woff2" crossorigin>
-<link rel="preload" as="image" href="/assets/brand/starshift-logo-header-1x.webp" imagesrcset="/assets/brand/starshift-logo-header-1x.webp 1x, /assets/brand/starshift-logo-header-2x.webp 2x" imagesizes="178px">
+<link rel="preload" as="image" href="/assets/brand/starshift-logo-header-light-1x.webp" imagesrcset="/assets/brand/starshift-logo-header-light-1x.webp 1x, /assets/brand/starshift-logo-header-light-2x.webp 2x" imagesizes="178px">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap"></noscript>
@@ -85,8 +85,25 @@ header .nav-container #ss-menu-toggle svg{color:#18181b!important}
 /* ss-rotator-crimson-v9 — elegant italic crimson words */
 #hero .hero-heading .rotator .ss-crimson{color:#D92323!important;font-style:italic;font-family:Georgia,'Times New Roman',Times,serif;font-weight:700;font-size:.96em;letter-spacing:.005em;line-height:1;padding-inline:.03em}
 html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria','IBM Plex Sans Arabic',sans-serif!important;font-style:italic;font-weight:700;font-size:.98em;letter-spacing:0!important}
+/* ss-crimson-touches-v10 */
+header .nav-container a[aria-label*="Switch to"]{position:relative}
+header .nav-container a[aria-label*="Switch to"]::after{content:"";position:absolute;top:.32em;right:.05em;width:5px;height:5px;border-radius:50%;background:#D92323;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 1px 3px rgba(217,35,35,.35);pointer-events:none}
+::selection{background:#D92323;color:#ffffff}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #D92323;outline-offset:2px}
+footer .ss-footer-col-title::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#D92323;margin-inline-end:.5rem;vertical-align:middle}
+footer .ss-footer-links a{transition:color .2s ease,opacity .2s ease}
+footer .ss-footer-links a:hover{color:#B8292F}
+.partners-label::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#D92323;margin-inline-end:.55rem;vertical-align:middle}
+.community-preview-section>div>p:first-of-type::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#D92323;margin-inline-end:.5rem;vertical-align:middle}
+.prose a{text-decoration-color:rgba(217,35,35,.55);text-underline-offset:3px}
+.prose a:hover{color:#B8292F}
+/* ss-work-page */
+header nav[data-astro-cid-ieyx6y3k] ul:not(.collapsed) a[data-astro-cid-ieyx6y3k]:not(.active) .menu-item-container[data-astro-cid-ieyx6y3k]{background:transparent!important;box-shadow:none!important}
+header nav[data-astro-cid-ieyx6y3k] ul:not(.collapsed) a[data-astro-cid-ieyx6y3k]:not(.active):hover .menu-item-container[data-astro-cid-ieyx6y3k]{background:rgba(24,24,27,.07)!important}
+/* ss-no-vt-anim-v11 — instant language swap, no cross-fade/ghost on the top bar */
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;animation-duration:0s!important}
 </style>
-<link rel="modulepreload" href="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js?v=ss5"><link rel="modulepreload" href="/_astro/index.CQpRpYNk.js">
+<link rel="modulepreload" href="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js?v=ss6"><link rel="modulepreload" href="/_astro/index.CQpRpYNk.js">
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 <script>window.addEventListener("load",()=>{if("paintWorklet"in CSS){CSS.paintWorklet.addModule("https://www.unpkg.com/css-houdini-squircle@0.3.0/squircle.min.js").catch(()=>{});}});</script>
 
@@ -111,7 +128,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
 </head><body class="bg-slate-50">
 <div class="texture-wrap" data-astro-cid-q2i7fl47><div class="texture-image" data-astro-cid-q2i7fl47></div></div>
 <header dir="ltr" data-astro-cid-ieyx6y3k>
-<a href="/" aria-label="StarShift" class="logo ss-header-logo" data-astro-cid-ieyx6y3k><img src="/assets/brand/starshift-logo-header-1x.webp" srcset="/assets/brand/starshift-logo-header-1x.webp 1x, /assets/brand/starshift-logo-header-2x.webp 2x" sizes="178px" alt="StarShift" width="178" height="51" fetchpriority="high" decoding="async" class="ss-logo-img" data-astro-cid-mfljk7je></a>
+<a href="/" aria-label="StarShift" class="logo ss-header-logo" data-astro-cid-ieyx6y3k><img src="/assets/brand/starshift-logo-header-light-1x.webp" srcset="/assets/brand/starshift-logo-header-light-1x.webp 1x, /assets/brand/starshift-logo-header-light-2x.webp 2x" sizes="178px" alt="StarShift" width="178" height="51" fetchpriority="high" decoding="async" class="ss-logo-img" data-astro-cid-mfljk7je></a>
 <div class="navigation fixed right-0 top-0 z-50" data-astro-cid-ieyx6y3k>
   <div id="ss-nav-box" class="ml-auto w-[8.75rem] md:w-auto md:max-w-fit" data-astro-cid-ieyx6y3k>
     <div class="mx-auto w-full" data-astro-cid-ieyx6y3k>
@@ -136,7 +153,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
   </div>
 </div>
 </header>
-<script type="module" src="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js?v=ss5"></script>
+<script type="module" src="/_astro/Navigation.astro_astro_type_script_index_0_lang.C8bvAuxO.js?v=ss6"></script>
 <main data-astro-transition-scope="astro-5g5eesqo-2">
 <section class="relative overflow-hidden bg-zinc-950 pt-32 pb-20 text-white md:pt-40">
   <div class="mx-auto max-w-7xl px-8 md:px-12">
