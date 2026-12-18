@@ -61,35 +61,18 @@ export const CONFIG = {
   crimsonIntensity: 0.85, // 0 = pure charcoal, 1.4 = heavily crimson
   crimsonEmberGlow: 0.6, // hot ember highlights on plasma ridges
 
-  // Inward 3D tidal inflow ribbons (cosmic dust being swallowed)
-  inflowOpacity: 1.0,
-  inflowMaxStreams: 3, // randomized streams (mobile 2) + permanent logo stream
-  inflowMinDuration: 7,
-  inflowMaxDuration: 15,
-
   // Atmosphere
   grainOpacity: 0.05,
 
   // Readability veil behind the monospace paragraph / CTA
   paragraphVeilStrength: 0.7,
-  veilColor: "#F4EFE7",
+  veilColor: "#ffffff",
 
-  // Fine-art star atlas + celestial layer
-  starAtlasUrl: "/images/starshift-stars-atlas.webp",
-  starCount: 26,
-  mobileStarCount: 18,
-  crimsonStarRatio: 0.55,
-  starMinSpacing: 56,
-  starMinSpacingMobile: 34,
-  dustCount: 70,
-  glintCount: 22,
-  emberCount: 14,
-  constellationOpacity: 0.34,
-  constellationMinEdge: 70,
-  constellationMaxEdge: 215,
-  constellationGap: 13,
-  constellationsDesktop: 3,
-  constellationsMobile: 2,
+  // Canvas 2D layer budgets (fc10dfc procedural star system)
+  starCount: 34,
+  mobileStarCount: 24,
+  dustCount: 80,
+  glintCount: 26,
 };
 
 const MATH_TAU = Math.PI * 2;
@@ -100,8 +83,6 @@ const IMG_SCALE_Y = 0.5 / IMG_HALF_H; // p.y → uv.y factor
 // re-upload the texture instantly instead of refetching/decoding it.
 const artworkCache = { img: null };
 
-// Star sprite atlas tinted variants, baked once in memory.
-const starAtlasCache = { ready: false, loading: false, crimson: null, charcoal: null, cellW: 0, cellH: 0 };
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
@@ -348,13 +329,8 @@ function mountHeroVortex() {
     dust: [],
     glints: [],
     glintSprite: null,
-    glintSpriteCrimson: null,
-    embers: [],
-    chartAnchors: [],
     fallbackGlow: null,
     fallbackImg: null,
-    fluid: null,
-    constellations: [],
   };
 
   const rng = mulberry32(20261217);
@@ -460,7 +436,6 @@ function mountHeroVortex() {
 
     loadTexture(gl);
     S.webgl = true;
-    initFluid();
     return true;
   }
 
@@ -524,817 +499,10 @@ function mountHeroVortex() {
     if (!gl) return;
     if (S.tex) gl.deleteTexture(S.tex);
     if (S.program) gl.deleteProgram(S.program);
-    destroyFluid(gl);
     S.gl = null;
     S.tex = null;
     S.program = null;
     S.webgl = false;
-  }
-
-  /* ================= Navier-Stokes cosmic dust (WebGL2) ============== *
-   * Lean GPU fluid solver ported from PavelDoGreat's WebGL-Fluid-Simulation
-   * (MIT): advection, divergence, 12 Jacobi pressure iterations, gradient
-   * subtraction, curl + vorticity confinement, autonomous emitters only.
-   * Custom passes: tilted Keplerian gravity sink into the black hole and a
-   * core drain that swallows the dye; Beer-Lambert ink composite on paper. */
-
-  const FLUID_VERT_SRC = `#version 300 es
-precision highp float;
-layout(location = 0) in vec2 aPosition;
-out vec2 vUv;
-out vec2 vL;
-out vec2 vR;
-out vec2 vT;
-out vec2 vB;
-uniform vec2 texelSize;
-void main() {
-  vUv = aPosition * 0.5 + 0.5;
-  vL = vUv - vec2(texelSize.x, 0.0);
-  vR = vUv + vec2(texelSize.x, 0.0);
-  vT = vUv + vec2(0.0, texelSize.y);
-  vB = vUv - vec2(0.0, texelSize.y);
-  gl_Position = vec4(aPosition, 0.0, 1.0);
-}`;
-
-  const FLUID_COPY_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-uniform sampler2D uTexture;
-uniform float uValue;
-out vec4 fragColor;
-void main() { fragColor = texture(uTexture, vUv) * uValue; }`;
-
-  const FLUID_CLEAR_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-uniform sampler2D uTexture;
-uniform float uValue;
-out vec4 fragColor;
-void main() { fragColor = texture(uTexture, vUv) * uValue; }`;
-
-  const FLUID_SPLAT_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-uniform sampler2D uTarget;
-uniform float uAspect;
-uniform vec3 uColor;
-uniform vec2 uPoint;
-uniform float uRadius;
-out vec4 fragColor;
-void main() {
-  vec2 p = vUv - uPoint;
-  p.x *= uAspect;
-  vec3 splat = exp(-dot(p, p) / uRadius) * uColor;
-  vec3 base = texture(uTarget, vUv).xyz;
-  fragColor = vec4(base + splat, 1.0);
-}`;
-
-  const FLUID_ADVECT_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-uniform sampler2D uVelocity;
-uniform sampler2D uSource;
-uniform float uDt;
-uniform float uDissipation;
-out vec4 fragColor;
-void main() {
-  vec2 coord = vUv - uDt * texture(uVelocity, vUv).xy;
-  vec4 result = texture(uSource, coord);
-  float decay = 1.0 + uDissipation * uDt;
-  fragColor = result / decay;
-}`;
-
-  const FLUID_DIV_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-in vec2 vL;
-in vec2 vR;
-in vec2 vT;
-in vec2 vB;
-uniform sampler2D uVelocity;
-out vec4 fragColor;
-void main() {
-  float L = texture(uVelocity, vL).x;
-  float R = texture(uVelocity, vR).x;
-  float T = texture(uVelocity, vT).y;
-  float B = texture(uVelocity, vB).y;
-  vec2 C = texture(uVelocity, vUv).xy;
-  if (vL.x < 0.0) L = -C.x;
-  if (vR.x > 1.0) R = -C.x;
-  if (vT.y > 1.0) T = -C.y;
-  if (vB.y < 0.0) B = -C.y;
-  fragColor = vec4(0.5 * (R - L + T - B), 0.0, 0.0, 1.0);
-}`;
-
-  const FLUID_CURL_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-in vec2 vL;
-in vec2 vR;
-in vec2 vT;
-in vec2 vB;
-uniform sampler2D uVelocity;
-out vec4 fragColor;
-void main() {
-  float L = texture(uVelocity, vL).y;
-  float R = texture(uVelocity, vR).y;
-  float T = texture(uVelocity, vT).x;
-  float B = texture(uVelocity, vB).x;
-  fragColor = vec4(0.5 * (R - L - T + B), 0.0, 0.0, 1.0);
-}`;
-
-  const FLUID_VORT_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-in vec2 vL;
-in vec2 vR;
-in vec2 vT;
-in vec2 vB;
-uniform sampler2D uVelocity;
-uniform sampler2D uCurl;
-uniform float uCurlStrength;
-uniform float uDt;
-out vec4 fragColor;
-void main() {
-  float L = texture(uCurl, vL).x;
-  float R = texture(uCurl, vR).x;
-  float T = texture(uCurl, vT).x;
-  float B = texture(uCurl, vB).x;
-  float C = texture(uCurl, vUv).x;
-  vec2 force = 0.5 * vec2(abs(T) - abs(B), abs(R) - abs(L));
-  force /= length(force) + 0.0001;
-  force *= uCurlStrength * C;
-  force.y *= -1.0;
-  vec2 velocity = texture(uVelocity, vUv).xy + force * uDt;
-  fragColor = vec4(clamp(velocity, -1000.0, 1000.0), 0.0, 1.0);
-}`;
-
-  const FLUID_PRESSURE_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-in vec2 vL;
-in vec2 vR;
-in vec2 vT;
-in vec2 vB;
-uniform sampler2D uPressure;
-uniform sampler2D uDivergence;
-out vec4 fragColor;
-void main() {
-  float L = texture(uPressure, vL).x;
-  float R = texture(uPressure, vR).x;
-  float T = texture(uPressure, vT).x;
-  float B = texture(uPressure, vB).x;
-  float divergence = texture(uDivergence, vUv).x;
-  fragColor = vec4((L + R + B + T - divergence) * 0.25, 0.0, 0.0, 1.0);
-}`;
-
-  const FLUID_GRAD_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-in vec2 vL;
-in vec2 vR;
-in vec2 vT;
-in vec2 vB;
-uniform sampler2D uPressure;
-uniform sampler2D uVelocity;
-out vec4 fragColor;
-void main() {
-  float L = texture(uPressure, vL).x;
-  float R = texture(uPressure, vR).x;
-  float T = texture(uPressure, vT).x;
-  float B = texture(uPressure, vB).x;
-  vec2 velocity = texture(uVelocity, vUv).xy - vec2(R - L, T - B);
-  fragColor = vec4(velocity, 0.0, 1.0);
-}`;
-
-  const FLUID_GRAVITY_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-uniform sampler2D uVelocity;
-uniform vec2 uCenter;
-uniform float uAspect;
-uniform float uTilt;
-uniform float uSquash;
-uniform float uPull;
-uniform float uSwirl;
-uniform float uDt;
-out vec4 fragColor;
-void main() {
-  vec2 vel = texture(uVelocity, vUv).xy;
-  vec2 d = vUv - uCenter;
-  vec2 pe = vec2(d.x * uAspect, d.y);
-  float c = cos(uTilt);
-  float s = sin(uTilt);
-  vec2 q = vec2(c * pe.x + s * pe.y, -s * pe.x + c * pe.y);
-  vec2 qd = vec2(q.x, q.y / uSquash);
-  float r = length(qd);
-  float near = exp(-r * r * 1.1);
-  float pull = uPull * (0.22 + 1.5 * near);
-  float swirl = uSwirl * (0.28 + 1.7 * (1.0 - smoothstep(0.12, 0.85, r)));
-  vec2 dir = d / (length(d) + 0.0001);
-  vec2 tang = vec2(dir.y, -dir.x);
-  vel += (-dir * pull + tang * swirl) * uDt;
-  fragColor = vec4(clamp(vel, -4.0, 4.0), 0.0, 1.0);
-}`;
-
-  const FLUID_DRAIN_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-uniform sampler2D uDye;
-uniform vec2 uCenter;
-uniform float uAspect;
-uniform float uCoreR;
-uniform float uDrain;
-out vec4 fragColor;
-void main() {
-  float d = length(vec2((vUv.x - uCenter.x) * uAspect, vUv.y - uCenter.y));
-  float k = smoothstep(uCoreR * 0.35, uCoreR, d);
-  vec4 dye = texture(uDye, vUv);
-  fragColor = vec4(dye.rgb * mix(uDrain, 1.0, k), 1.0);
-}`;
-
-  const FLUID_DISPLAY_FRAG = `#version 300 es
-precision highp float;
-precision highp sampler2D;
-in vec2 vUv;
-uniform sampler2D uDye;
-uniform vec2 uTexelSize;
-uniform vec3 uFar;
-uniform vec3 uMid;
-uniform vec3 uDeep;
-uniform vec3 uEmber;
-uniform float uOpacity;
-out vec4 outColor;
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-void main() {
-  float d = texture(uDye, vUv).r;
-  if (d < 0.003) { outColor = vec4(0.0); return; }
-  float l = texture(uDye, vUv - vec2(uTexelSize.x, 0.0)).r;
-  float r = texture(uDye, vUv + vec2(uTexelSize.x, 0.0)).r;
-  float t = texture(uDye, vUv + vec2(0.0, uTexelSize.y)).r;
-  float b = texture(uDye, vUv - vec2(0.0, uTexelSize.y)).r;
-  float edge = length(vec2(r - l, t - b));
-  // Beer-Lambert absorption: optical depth from dye density
-  float a = 1.0 - exp(-d * 1.0);
-  vec3 tint = mix(uFar, uMid, smoothstep(0.05, 0.5, d));
-  tint = mix(tint, uDeep, smoothstep(0.55, 1.4, d));
-  // watercolor edge pooling: darker pigment rims where the gradient is sharp
-  float pool = clamp(edge * 2.2, 0.0, 0.72);
-  tint = mix(tint, tint * vec3(0.58, 0.42, 0.5), pool);
-  // whisper-thin ember streaks on the densest hot cores
-  float ember = smoothstep(1.1, 1.9, d) * smoothstep(0.55, 0.95, edge * 4.0);
-  tint = mix(tint, uEmber, clamp(ember, 0.0, 0.55));
-  // subtle static paper grain
-  a *= 0.78 + 0.42 * hash21(floor(gl_FragCoord.xy * 0.7));
-  a = clamp(a, 0.0, 1.0) * uOpacity;
-  outColor = vec4(tint * a, a);
-}`;
-
-  function initFluid() {
-    const gl = S.gl;
-    if (!gl) return;
-    const floatOK =
-      !!gl.getExtension("EXT_color_buffer_float") || !!gl.getExtension("EXT_color_buffer_half_float");
-    if (!floatOK) {
-      console.warn("[HeroVortex] float render targets unavailable; fluid dust disabled");
-      return;
-    }
-    const mkProg = (fsSrc) => {
-      const vs = compile(gl, gl.VERTEX_SHADER, FLUID_VERT_SRC);
-      const fs = compile(gl, gl.FRAGMENT_SHADER, fsSrc);
-      if (!vs || !fs) return null;
-      const p = gl.createProgram();
-      gl.attachShader(p, vs);
-      gl.attachShader(p, fs);
-      gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-        console.warn("[HeroVortex] fluid link:", gl.getProgramInfoLog(p));
-        return null;
-      }
-      return p;
-    };
-    const progs = {
-      splat: mkProg(FLUID_SPLAT_FRAG),
-      advect: mkProg(FLUID_ADVECT_FRAG),
-      divergence: mkProg(FLUID_DIV_FRAG),
-      curl: mkProg(FLUID_CURL_FRAG),
-      vorticity: mkProg(FLUID_VORT_FRAG),
-      pressure: mkProg(FLUID_PRESSURE_FRAG),
-      grad: mkProg(FLUID_GRAD_FRAG),
-      gravity: mkProg(FLUID_GRAVITY_FRAG),
-      drain: mkProg(FLUID_DRAIN_FRAG),
-      clear: mkProg(FLUID_CLEAR_FRAG),
-      display: mkProg(FLUID_DISPLAY_FRAG),
-    };
-    for (const k in progs) if (!progs[k]) return;
-
-    const U = (p, names) => {
-      const o = {};
-      for (const n of names) o[n] = gl.getUniformLocation(p, n);
-      return o;
-    };
-    const u = {
-      splat: U(progs.splat, ["uTarget", "uAspect", "uColor", "uPoint", "uRadius"]),
-      advect: U(progs.advect, ["uVelocity", "uSource", "uDt", "uDissipation"]),
-      divergence: U(progs.divergence, ["uVelocity"]),
-      curl: U(progs.curl, ["uVelocity"]),
-      vorticity: U(progs.vorticity, ["uVelocity", "uCurl", "uCurlStrength", "uDt"]),
-      pressure: U(progs.pressure, ["uPressure", "uDivergence"]),
-      grad: U(progs.grad, ["uPressure", "uVelocity"]),
-      gravity: U(progs.gravity, ["uVelocity", "uCenter", "uAspect", "uTilt", "uSquash", "uPull", "uSwirl", "uDt"]),
-      drain: U(progs.drain, ["uDye", "uCenter", "uAspect", "uCoreR", "uDrain"]),
-      clear: U(progs.clear, ["uTexture", "uValue"]),
-      display: U(progs.display, ["uDye", "uTexelSize", "uFar", "uMid", "uDeep", "uEmber", "uOpacity"]),
-    };
-
-    // fullscreen quad VAO
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    const quadBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
-
-    const simRes = S.isMobile ? 80 : 112;
-    const dyeRes = S.isMobile ? 224 : 384;
-    const ext = gl.getExtension("EXT_color_buffer_float") ? gl : gl;
-    const texType = gl.HALF_FLOAT;
-    const rgba16 = gl.RGBA16F;
-    const r16 = gl.R16F;
-
-    const createFBO = (w, h, internalFormat, format, type, filter) => {
-      const tex = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
-      const fbo = gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-        console.warn("[HeroVortex] fluid FBO incomplete");
-      }
-      gl.viewport(0, 0, w, h);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      return { tex, fbo, w, h, texelX: 1 / w, texelY: 1 / h };
-    };
-    const createDouble = (w, h, internalFormat, format, type, filter) => {
-      let a = createFBO(w, h, internalFormat, format, type, filter);
-      let b = createFBO(w, h, internalFormat, format, type, filter);
-      return {
-        w, h, texelX: 1 / w, texelY: 1 / h,
-        get read() { return a; },
-        get write() { return b; },
-        swap() { const t = a; a = b; b = t; },
-      };
-    };
-
-    const filter = gl.LINEAR;
-    const velocity = createDouble(simRes, simRes, rgba16, gl.RGBA, texType, filter);
-    const dye = createDouble(dyeRes, dyeRes, rgba16, gl.RGBA, texType, filter);
-    const divergence = createFBO(simRes, simRes, r16, gl.RED, texType, gl.NEAREST);
-    const curl = createFBO(simRes, simRes, r16, gl.RED, texType, gl.NEAREST);
-    const pressure = createDouble(simRes, simRes, r16, gl.RED, texType, gl.NEAREST);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.bindVertexArray(null);
-
-    S.fluid = {
-      progs, u, vao, velocity, dye, divergence, curl, pressure,
-      simRes, dyeRes,
-      emitters: [],
-      nextRandom: -2,
-      time: 0,
-    };
-
-    // pre-warm so the logo stream is already gracefully flowing on frame 1
-    const L = currentLayout();
-    prewarmFluid(L, S.isMobile ? 34 : 54);
-  }
-
-  function destroyFluid(gl) {
-    const f = S.fluid;
-    if (!f) return;
-    const kill = (fbo) => {
-      if (!fbo) return;
-      if (fbo.tex) gl.deleteTexture(fbo.tex);
-      if (fbo.fbo) gl.deleteFramebuffer(fbo.fbo);
-    };
-    const killDouble = (d) => { if (!d) return; kill(d.read); kill(d.write); };
-    killDouble(f.velocity);
-    killDouble(f.dye);
-    kill(f.divergence);
-    kill(f.curl);
-    killDouble(f.pressure);
-    for (const k in f.progs) if (f.progs[k]) gl.deleteProgram(f.progs[k]);
-    if (f.vao) gl.deleteVertexArray(f.vao);
-    S.fluid = null;
-  }
-
-  function fluidBlit(target, w, h) {
-    const gl = S.gl;
-    if (target) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
-      gl.viewport(0, 0, target.w || w, target.h || h);
-    } else {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-    }
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-
-  function fluidCenter(L) {
-    return [L.cx / S.width, 1 - L.cy / S.height];
-  }
-
-  function emitSplat(px, py, vx, vy, dyeAmt, radius) {
-    radius = radius || 0.0012;
-    const f = S.fluid;
-    const gl = S.gl;
-    const u = f.u;
-    const aspect = S.width / S.height;
-    const sx = px / S.width;
-    const sy = 1 - py / S.height;
-    gl.useProgram(f.progs.splat);
-    gl.uniform1f(u.splat.uAspect, aspect);
-    gl.uniform2f(u.splat.uPoint, sx, sy);
-    // velocity splat
-    gl.uniform1f(u.splat.uRadius, radius);
-    gl.uniform3f(u.splat.uColor, vx, -vy, 0);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, f.velocity.read.tex);
-    gl.uniform1i(u.splat.uTarget, 0);
-    fluidBlit(f.velocity.write);
-    f.velocity.swap();
-    // dye splat (scalar density in R)
-    gl.uniform1f(u.splat.uRadius, radius * 1.5);
-    gl.uniform3f(u.splat.uColor, dyeAmt, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, f.dye.read.tex);
-    fluidBlit(f.dye.write);
-    f.dye.swap();
-  }
-
-  function bez3(p0, p1, p2, p3, t) {
-    const u = 1 - t;
-    const a = u * u * u;
-    const b = 3 * u * u * t;
-    const c = 3 * u * t * t;
-    const d = t * t * t;
-    return [
-      a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
-      a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1],
-    ];
-  }
-
-  function fluidEmitters(dt, L, tNow) {
-    const f = S.fluid;
-    const cx = L.cx;
-    const cy = L.cy;
-
-    // ---- primary brush: slowly sweeps logo -> curve -> into the core ----
-    const dur = S.isMobile ? 11.0 : 13.5;
-    const cyc = tNow + 16.0;
-    const p = (((cyc % dur) + dur) % dur) / dur;
-    {
-      const P0 = [
-        S.width * 0.085 + 16 * Math.sin(tNow * 0.21),
-        S.height * 0.1 + 9 * Math.sin(tNow * 0.33 + 1.0),
-      ];
-      const P1 = [S.width * 0.075, S.height * 0.37];
-      const P2 = [S.width * 0.27 + 24 * Math.sin(tNow * 0.27), S.height * 0.48];
-      const P3 = [cx, cy];
-      const pt = bez3(P0, P1, P2, P3, p);
-      const pt2 = bez3(P0, P1, P2, P3, Math.min(1, p + 0.012));
-      let tx = pt2[0] - pt[0];
-      let ty = pt2[1] - pt[1];
-      const tl = Math.hypot(tx, ty) || 1;
-      tx /= tl;
-      ty /= tl;
-      const me =
-        Math.sin(tNow * 0.8 + p * 7.0) * 10 + Math.sin(tNow * 0.43 + p * 13.0) * 5;
-      const sx = pt[0] - ty * me;
-      const sy = pt[1] + tx * me;
-      const env =
-        smoothstep(clamp(p / 0.05, 0, 1)) * (1 - smoothstep(clamp((p - 0.96) / 0.04, 0, 1)));
-      const rad = S.isMobile ? 0.0013 : 0.00095;
-      emitSplat(
-        sx,
-        sy,
-        tx * 0.18 * dt * 4.0,
-        ty * 0.18 * dt * 4.0,
-        1.45 * dt * 2.3 * env,
-        rad
-      );
-      // scattered cosmic dust droplets peeling off the stream
-      if (Math.random() < 0.55) {
-        const off = (Math.random() - 0.5) * 78;
-        emitSplat(
-          sx - ty * off,
-          sy + tx * off,
-          0,
-          0,
-          0.42 * dt * 2.3 * env * Math.random(),
-          rad * 0.42
-        );
-      }
-    }
-
-    // ---- random perimeter brushes: random curve -> into the core ------
-    const maxRand = S.isMobile ? 1 : 2;
-    f.emitters = f.emitters.filter((e) => tNow - e.born < e.dur);
-    if (f.emitters.length < maxRand && tNow >= f.nextRandom) {
-      const side = Math.floor(Math.random() * 4);
-      let px;
-      let py;
-      if (side === 0) {
-        px = S.width * (0.1 + Math.random() * 0.8);
-        py = S.height * 0.02;
-      } else if (side === 1) {
-        px = S.width * 0.98;
-        py = S.height * (0.12 + Math.random() * 0.76);
-      } else if (side === 2) {
-        px = S.width * (0.1 + Math.random() * 0.8);
-        py = S.height * 0.97;
-      } else {
-        px = S.width * 0.02;
-        py = S.height * (0.14 + Math.random() * 0.72);
-      }
-      const dx = cx - px;
-      const dy = cy - py;
-      const dl = Math.hypot(dx, dy) || 1;
-      const nx = -dy / dl;
-      const ny = dx / dl;
-      const bend = (Math.random() - 0.5) * 0.8 * dl;
-      f.emitters.push({
-        P0: [px, py],
-        P1: [
-          px + dx * 0.33 + nx * bend * 0.6,
-          py + dy * 0.33 + ny * bend * 0.6,
-        ],
-        P2: [
-          px + dx * 0.68 - nx * bend * 0.4 + (Math.random() - 0.5) * 70,
-          py + dy * 0.68 - ny * bend * 0.4 + (Math.random() - 0.5) * 45,
-        ],
-        P3: [cx, cy],
-        born: tNow,
-        dur: 8 + Math.random() * 6,
-        wob: Math.random() * 100,
-        rad: (S.isMobile ? 0.00125 : 0.0008) * (0.8 + Math.random() * 0.5),
-        strength: 0.62 + Math.random() * 0.38,
-      });
-      f.nextRandom = tNow + 1.4 + Math.random() * 2.6;
-    }
-    for (const e of f.emitters) {
-      const age = tNow - e.born;
-      const p2 = clamp(age / e.dur, 0, 1);
-      const env =
-        smoothstep(clamp(p2 / 0.06, 0, 1)) *
-        (1 - smoothstep(clamp((p2 - 0.93) / 0.07, 0, 1)));
-      if (env <= 0.02) continue;
-      const pt = bez3(e.P0, e.P1, e.P2, e.P3, p2);
-      const pt2 = bez3(e.P0, e.P1, e.P2, e.P3, Math.min(1, p2 + 0.015));
-      let tx = pt2[0] - pt[0];
-      let ty = pt2[1] - pt[1];
-      const tl = Math.hypot(tx, ty) || 1;
-      tx /= tl;
-      ty /= tl;
-      const me = Math.sin(tNow * 0.7 + e.wob + p2 * 8) * 22 * Math.sin(Math.PI * p2);
-      const sx = pt[0] - ty * me;
-      const sy = pt[1] + tx * me;
-      emitSplat(
-        sx,
-        sy,
-        tx * 0.17 * dt * 4.0,
-        ty * 0.17 * dt * 4.0,
-        0.95 * dt * 2.3 * env * e.strength,
-        e.rad
-      );
-      if (Math.random() < 0.45) {
-        const off = (Math.random() - 0.5) * 64;
-        emitSplat(
-          sx - ty * off,
-          sy + tx * off,
-          0,
-          0,
-          0.36 * dt * 2.3 * env * e.strength * Math.random(),
-          e.rad * 0.42
-        );
-      }
-    }
-  }
-
-  function fluidStep(dt, L, tNow) {
-    const f = S.fluid;
-    const gl = S.gl;
-    if (!f) return;
-    const u = f.u;
-    gl.bindVertexArray(f.vao);
-    gl.disable(gl.BLEND);
-
-    // emitters push velocity + dye into the field
-    fluidEmitters(dt, L, tNow);
-
-    const texel = (target) => {
-      gl.uniform2f(gl.getUniformLocation(f.progs.curl, "texelSize"), f.simRes ? target : 1, 1);
-    };
-    void texel;
-
-    const setTexel = (prog, t) => {
-      gl.useProgram(prog);
-      gl.uniform2f(gl.getUniformLocation(prog, "texelSize"), t.texelX, t.texelY);
-    };
-    const bindPair = (prog, a, b) => {
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, a.tex);
-      gl.uniform1i(gl.getUniformLocation(prog, a === b ? "uTarget" : "uVelocity"), 0);
-    };
-    const bindTex = (prog, name, unit, tex) => {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, tex.tex);
-      gl.uniform1i(gl.getUniformLocation(prog, name), unit);
-    };
-
-    // gravity sink (Keplerian pull + swirl into the tilted hole)
-    {
-      const p = f.progs.gravity;
-      setTexel(p, f.velocity.read);
-      bindTex(p, "uVelocity", 0, f.velocity.read);
-      const c = fluidCenter(L);
-      gl.uniform2f(u.gravity.uCenter, c[0], c[1]);
-      gl.uniform1f(u.gravity.uAspect, S.width / S.height);
-      gl.uniform1f(u.gravity.uTilt, L.tiltRad);
-      gl.uniform1f(u.gravity.uSquash, L.squash);
-      gl.uniform1f(u.gravity.uPull, 0.5);
-      gl.uniform1f(u.gravity.uSwirl, 0.55);
-      gl.uniform1f(u.gravity.uDt, dt);
-      fluidBlit(f.velocity.write);
-      f.velocity.swap();
-    }
-
-    // curl
-    {
-      const p = f.progs.curl;
-      setTexel(p, f.velocity.read);
-      bindTex(p, "uVelocity", 0, f.velocity.read);
-      fluidBlit(f.curl);
-    }
-    // vorticity confinement
-    {
-      const p = f.progs.vorticity;
-      setTexel(p, f.velocity.read);
-      bindTex(p, "uVelocity", 0, f.velocity.read);
-      bindTex(p, "uCurl", 1, f.curl);
-      gl.uniform1f(u.vorticity.uCurlStrength, 22.0);
-      gl.uniform1f(u.vorticity.uDt, dt);
-      fluidBlit(f.velocity.write);
-      f.velocity.swap();
-    }
-    // divergence
-    {
-      const p = f.progs.divergence;
-      setTexel(p, f.velocity.read);
-      bindTex(p, "uVelocity", 0, f.velocity.read);
-      fluidBlit(f.divergence);
-    }
-    // clear pressure (attenuate)
-    {
-      const p = f.progs.clear;
-      setTexel(p, f.pressure.read);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, f.pressure.read.tex);
-      gl.uniform1i(u.clear.uTexture, 0);
-      gl.uniform1f(u.clear.uValue, 0.8);
-      fluidBlit(f.pressure.write);
-      f.pressure.swap();
-    }
-    // pressure Jacobi iterations
-    {
-      const p = f.progs.pressure;
-      for (let i = 0; i < 9; i++) {
-        setTexel(p, f.pressure.read);
-        bindTex(p, "uPressure", 0, f.pressure.read);
-        bindTex(p, "uDivergence", 1, f.divergence);
-        fluidBlit(f.pressure.write);
-        f.pressure.swap();
-      }
-    }
-    // gradient subtract
-    {
-      const p = f.progs.grad;
-      setTexel(p, f.velocity.read);
-      bindTex(p, "uPressure", 0, f.pressure.read);
-      bindTex(p, "uVelocity", 1, f.velocity.read);
-      fluidBlit(f.velocity.write);
-      f.velocity.swap();
-    }
-    // advect velocity
-    {
-      const p = f.progs.advect;
-      setTexel(p, f.velocity.read);
-      bindTex(p, "uVelocity", 0, f.velocity.read);
-      bindTex(p, "uSource", 1, f.velocity.read);
-      gl.uniform1f(u.advect.uDt, dt);
-      gl.uniform1f(u.advect.uDissipation, 0.32);
-      fluidBlit(f.velocity.write);
-      f.velocity.swap();
-    }
-    // drain velocity inside the core so the inflow can converge freely
-    {
-      const p = f.progs.drain;
-      setTexel(p, f.velocity.read);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, f.velocity.read.tex);
-      gl.uniform1i(u.drain.uDye, 0);
-      const c = fluidCenter(L);
-      gl.uniform2f(u.drain.uCenter, c[0], c[1]);
-      gl.uniform1f(u.drain.uAspect, S.width / S.height);
-      gl.uniform1f(u.drain.uCoreR, (L.discScalePx * 0.3) / S.height);
-      gl.uniform1f(u.drain.uDrain, 0.02);
-      fluidBlit(f.velocity.write);
-      f.velocity.swap();
-    }
-    // advect dye
-    {
-      const p = f.progs.advect;
-      setTexel(p, f.dye.read);
-      bindTex(p, "uVelocity", 0, f.velocity.read);
-      bindTex(p, "uSource", 1, f.dye.read);
-      gl.uniform1f(u.advect.uDt, dt);
-      gl.uniform1f(u.advect.uDissipation, S.isMobile ? 0.36 : 0.3);
-      fluidBlit(f.dye.write);
-      f.dye.swap();
-    }
-    // drain dye inside the tilted event-horizon core
-    {
-      const p = f.progs.drain;
-      setTexel(p, f.dye.read);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, f.dye.read.tex);
-      gl.uniform1i(u.drain.uDye, 0);
-      const c = fluidCenter(L);
-      gl.uniform2f(u.drain.uCenter, c[0], c[1]);
-      gl.uniform1f(u.drain.uAspect, S.width / S.height);
-      gl.uniform1f(u.drain.uCoreR, (L.discScalePx * 0.3) / S.height);
-      gl.uniform1f(u.drain.uDrain, 0.02);
-      fluidBlit(f.dye.write);
-      f.dye.swap();
-    }
-
-    gl.bindVertexArray(null);
-  }
-
-  function fluidRender(scale) {
-    const f = S.fluid;
-    const gl = S.gl;
-    if (!f) return;
-    const u = f.u;
-    gl.bindVertexArray(f.vao);
-    gl.useProgram(f.progs.display);
-    gl.uniform2f(gl.getUniformLocation(f.progs.display, "texelSize"), f.dye.texelX, f.dye.texelY);
-    const far = [0.91, 0.42, 0.42];
-    const mid = [0.851, 0.137, 0.137];
-    const deep = [0.561, 0.071, 0.106];
-    const ember = [1.0, 0.47, 0.32];
-    gl.uniform3f(u.display.uFar, far[0], far[1], far[2]);
-    gl.uniform3f(u.display.uMid, mid[0], mid[1], mid[2]);
-    gl.uniform3f(u.display.uDeep, deep[0], deep[1], deep[2]);
-    gl.uniform3f(u.display.uEmber, ember[0], ember[1], ember[2]);
-    gl.uniform1f(u.display.uOpacity, CONFIG.inflowOpacity * (S.isMobile ? 0.62 : 1) * (scale == null ? 1 : scale));
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, f.dye.read.tex);
-    gl.uniform1i(u.display.uDye, 0);
-    fluidBlit(null);
-    gl.bindVertexArray(null);
-  }
-
-  function prewarmFluid(L, ticks) {
-    const f = S.fluid;
-    if (!f) return;
-    const dt = 1 / 60;
-    for (let i = 0; i < ticks; i++) {
-      fluidStep(dt, L, -((ticks - i) * dt) + 0.02);
-    }
   }
 
   function enableFallback() {
@@ -1467,16 +635,6 @@ void main() {
     S.paraZones = veilRects;
     renderVeil();
 
-    // astrolabe compass anchor in the open left margin (zone-gated)
-    S.chartAnchors = [
-      {
-        type: "ring",
-        x: S.width * (S.isMobile ? 0.16 : 0.12),
-        y: S.height * (S.isMobile ? 0.3 : 0.33),
-        r: S.isMobile ? 18 : 28,
-      },
-    ];
-
     // large viewport changes (mobile ↔ desktop) respawn the 2D layer so
     // stars and dust are spread across the new hero box
     if (
@@ -1552,135 +710,121 @@ void main() {
     return q / disc;
   }
 
-  /* ---------------- fine-art star atlas (14 sprites) ----------------- */
+  // pre-rendered sparkle sprite: long tapered 4-point arms, subtle diagonal
+  // shimmer arms (6-point feel on larger stars), soft halo with a dust ring,
+  // and a stippled grain fill so each star reads like ink dust
+  function makeStarSprite(size) {
+    const SS = 4; // supersample so the grain stays crisp when scaled down
+    const px = Math.max(24, Math.ceil(size * SS));
+    const c = document.createElement("canvas");
+    c.width = px;
+    c.height = px;
+    const g = c.getContext("2d");
+    const half = px / 2;
+    const arm = half * 0.96;
+    const waist = arm * 0.05;
 
-  const STAR_CELLS = [
-    { col: 0, row: 0, weight: 0.045, scale: 1.26 }, // astrolabe compass
-    { col: 1, row: 0, weight: 0.09, scale: 1.06 }, // 8-point stippled burst
-    { col: 2, row: 0, weight: 0.13, scale: 0.95 }, // slender 4-point
-    { col: 3, row: 0, weight: 0.05, scale: 1.16 }, // 12-point nova
-    { col: 4, row: 0, weight: 0.05, scale: 1.22 }, // ringed planet
-    { col: 0, row: 1, weight: 0.12, scale: 0.95 }, // 6-point sparkle
-    { col: 1, row: 1, weight: 0.11, scale: 0.95 }, // 4-point diffraction
-    { col: 2, row: 1, weight: 0.08, scale: 1.1 }, // 4-point broken ring
-    { col: 3, row: 1, weight: 0.08, scale: 1.06 }, // twin binary cluster
-    { col: 4, row: 1, weight: 0.07, scale: 1.14 }, // stippled ink nova
-    { col: 0, row: 2, weight: 0.045, scale: 1.18 }, // hairline compass
-    { col: 2, row: 2, weight: 0.08, scale: 0.92 }, // solid diamond
-    { col: 3, row: 2, weight: 0.04, scale: 1.06 }, // needle asterisk
-    { col: 4, row: 2, weight: 0.04, scale: 1.1 }, // vivid 8-point
-  ];
+    // faint halo
+    const halo = g.createRadialGradient(half, half, 0, half, half, half);
+    halo.addColorStop(0, "rgba(24,24,27,0.10)");
+    halo.addColorStop(0.52, "rgba(24,24,27,0.03)");
+    halo.addColorStop(1, "rgba(24,24,27,0)");
+    g.fillStyle = halo;
+    g.fillRect(0, 0, px, px);
 
-  function ensureStarAtlas() {
-    if (starAtlasCache.ready || starAtlasCache.loading) return;
-    starAtlasCache.loading = true;
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
-      const bake = (tint) => {
-        const c = document.createElement("canvas");
-        c.width = w;
-        c.height = h;
-        const g = c.getContext("2d");
-        g.drawImage(img, 0, 0);
-        if (tint) {
-          g.globalCompositeOperation = "source-in";
-          g.fillStyle = tint;
-          g.fillRect(0, 0, w, h);
-        }
-        // subtle stipple / film grain over every sprite
-        g.globalCompositeOperation = "destination-out";
-        const n = Math.round(w * h * 0.012);
-        for (let i = 0; i < n; i++) {
-          g.globalAlpha = 0.04 + Math.random() * 0.18;
-          g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
-        }
-        g.globalCompositeOperation = "source-over";
-        g.globalAlpha = 1;
-        return c;
-      };
-      starAtlasCache.crimson = bake(null);
-      starAtlasCache.charcoal = bake("#1C1C1C");
-      starAtlasCache.cellW = w / 5;
-      starAtlasCache.cellH = h / 3;
-      starAtlasCache.ready = true;
-    };
-    img.onerror = () => {
-      starAtlasCache.loading = false;
-    };
-    img.src = CONFIG.starAtlasUrl;
-  }
-
-  function pickStarCell() {
-    let t = rng();
-    let acc = 0;
-    for (let i = 0; i < STAR_CELLS.length; i++) {
-      acc += STAR_CELLS[i].weight;
-      if (t <= acc) return STAR_CELLS[i];
+    // surrounding stipple dust around the tips
+    g.fillStyle = "#18181b";
+    const surround = Math.round(px * 0.22);
+    for (let i = 0; i < surround; i++) {
+      const a = rng() * MATH_TAU;
+      const r = arm * (0.68 + rng() * 0.4);
+      g.globalAlpha = 0.04 + rng() * 0.1;
+      g.fillRect(half + Math.cos(a) * r, half + Math.sin(a) * r, rng() < 0.6 ? 1 : 2, 1);
     }
-    return STAR_CELLS[STAR_CELLS.length - 1];
-  }
+    g.globalAlpha = 1;
 
-  function spacingOk(x, y, minDist, self) {
-    for (let i = 0; i < S.stars.length; i++) {
-      const o = S.stars[i];
-      if (!o || o === self) continue;
-      if (o.mode === "out") continue;
-      if (Math.hypot(o.x - x, o.y - y) < minDist) return false;
+    // main 4-point silhouette: long tapered arms, thin waist
+    g.beginPath();
+    g.moveTo(half, half - arm);
+    g.quadraticCurveTo(half + waist, half - waist, half + arm, half);
+    g.quadraticCurveTo(half + waist, half + waist, half, half + arm);
+    g.quadraticCurveTo(half - waist, half + waist, half - arm, half);
+    g.quadraticCurveTo(half - waist, half - waist, half, half - arm);
+    g.closePath();
+    g.fill();
+
+    // subtle diagonal shimmer arms (6-point feel on larger stars)
+    if (px >= 34) {
+      const d = arm * 0.4;
+      g.save();
+      g.globalAlpha = 0.32;
+      g.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const ang = Math.PI / 4 + (k * Math.PI) / 2;
+        const tx = half + Math.cos(ang) * d;
+        const ty = half + Math.sin(ang) * d;
+        const ox = half + Math.cos(ang - 0.6) * (d * 0.1);
+        const oy = half + Math.sin(ang - 0.6) * (d * 0.1);
+        const qx = half + Math.cos(ang + 0.6) * (d * 0.1);
+        const qy = half + Math.sin(ang + 0.6) * (d * 0.1);
+        g.moveTo(tx, ty);
+        g.quadraticCurveTo(ox, oy, half, half);
+        g.quadraticCurveTo(qx, qy, tx, ty);
+      }
+      g.fill();
+      g.restore();
     }
-    return true;
+
+    // stipple grain: punch fine transparent specks through the ink so the
+    // star shares the film-grain texture of the vortex
+    g.globalCompositeOperation = "destination-out";
+    const specks = Math.round(px * 1.9);
+    for (let i = 0; i < specks; i++) {
+      const a = rng() * MATH_TAU;
+      const r = Math.pow(rng(), 0.5) * half;
+      g.globalAlpha = 0.18 + rng() * 0.55;
+      g.fillRect(half + Math.cos(a) * r, half + Math.sin(a) * r, rng() < 0.35 ? 2 : 1, 1);
+    }
+    // tiny soft bright core
+    const core = g.createRadialGradient(half, half, 0, half, half, arm * 0.14);
+    core.addColorStop(0, "rgba(255,255,255,0.55)");
+    core.addColorStop(1, "rgba(255,255,255,0)");
+    g.globalAlpha = 1;
+    g.fillStyle = core;
+    g.beginPath();
+    g.arc(half, half, arm * 0.14, 0, MATH_TAU);
+    g.fill();
+    g.globalCompositeOperation = "source-over";
+    return c;
   }
 
-  function makeStar(first, self) {
-    const cell = pickStarCell();
-    const minDist = S.isMobile ? CONFIG.starMinSpacingMobile : CONFIG.starMinSpacing;
+  function makeStar(first) {
     let x = 0;
     let y = 0;
-    let placed = false;
-    for (let attempt = 0; attempt < 180; attempt++) {
+    for (let attempt = 0; attempt < 90; attempt++) {
       x = (0.03 + rng() * 0.94) * S.width;
-      y = (0.075 + rng() * 0.865) * S.height;
-      if (inZone(x, y, 24)) continue;
-      if (discRadiusPx(x, y) < 0.62) continue;
-      if (!spacingOk(x, y, minDist, self)) continue;
-      placed = true;
+      y = (0.08 + rng() * 0.87) * S.height;
+      if (inZone(x, y, 16)) continue;
+      if (discRadiusPx(x, y) < 0.58) continue; // keep the funnel clean
       break;
     }
-    if (!placed) {
-      for (let attempt = 0; attempt < 60; attempt++) {
-        x = (0.03 + rng() * 0.94) * S.width;
-        y = (0.075 + rng() * 0.865) * S.height;
-        if (!inZone(x, y, 16) && spacingOk(x, y, minDist * 0.6, self)) {
-          placed = true;
-          break;
-        }
-      }
-    }
-    const depth = rng() < 0.5 ? 0 : rng() < 0.6 ? 1 : 2;
-    const kind = rng() < CONFIG.crimsonStarRatio ? "crimson" : "charcoal";
-    const base = (S.isMobile ? 13 : 17) + rng() * (S.isMobile ? 23 : 30);
-    const raw = base * (0.75 + 0.25 * cell.scale) * (depth === 0 ? 0.72 : depth === 2 ? 1.25 : 1);
-    const size = Math.min(S.isMobile ? 48 : 62, raw);
+    const size = 6 + rng() * 12;
     return {
       x,
       y,
       size,
-      cell,
-      kind,
-      depth,
-      maxAlpha: (0.62 + rng() * 0.36) * (depth === 0 ? 0.72 : 1),
-      vx: (rng() - 0.5) * 4,
-      vy: (rng() - 0.5) * 3,
+      sprite: makeStarSprite(size),
+      maxAlpha: 0.3 + rng() * 0.6,
+      vx: (rng() - 0.5) * 5,
+      vy: (rng() - 0.5) * 4,
       phase: rng() * MATH_TAU,
-      twinkle: 0.4 + rng() * 1.0,
+      twinkle: 0.5 + rng() * 1.2,
       mode: "delay",
       t: 0,
-      delay: first ? rng() * 3.0 : 0.2 + rng() * 1.4,
-      durIn: 0.6 + rng() * 1.1,
-      durHold: 2.6 + rng() * 4.2,
-      durOut: 0.6 + rng() * 1.1,
+      delay: first ? rng() * 3.2 : 0.2 + rng() * 1.6,
+      durIn: 0.5 + rng() * 1.1,
+      durHold: 2.2 + rng() * 3.8,
+      durOut: 0.5 + rng() * 1.1,
     };
   }
 
@@ -1689,8 +833,7 @@ void main() {
     S.decorH = S.height;
     const starCount = S.isMobile ? CONFIG.mobileStarCount : CONFIG.starCount;
     S.stars = [];
-    S.constellations = [];
-    for (let i = 0; i < starCount; i++) S.stars.push(makeStar(true, null));
+    for (let i = 0; i < starCount; i++) S.stars.push(makeStar(true));
 
     S.dust = [];
     for (let i = 0; i < CONFIG.dustCount; i++) {
@@ -1715,7 +858,6 @@ void main() {
         vx: (rng() - 0.5) * 3.2,
         vy: (rng() - 0.5) * 2.6,
         phase: rng() * MATH_TAU,
-        crimson: rng() < 0.26,
       });
     }
 
@@ -1729,40 +871,21 @@ void main() {
         alpha: 0.14 + rng() * 0.34,
         phase: rng() * MATH_TAU,
         twinkle: 0.6 + rng() * 1.6,
-        crimson: rng() < 0.4,
       });
     }
 
-    // pre-rendered soft glint sprites (graphite + crimson)
-    const glint = (rgb) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 32;
-      canvas.height = 32;
-      const g = canvas.getContext("2d");
-      const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-      grad.addColorStop(0, "rgba(" + rgb + ",0.9)");
-      grad.addColorStop(0.35, "rgba(" + rgb + ",0.35)");
-      grad.addColorStop(1, "rgba(" + rgb + ",0)");
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 32, 32);
-      return canvas;
-    };
-    S.glintSprite = glint("24,24,27");
-    S.glintSpriteCrimson = glint("217,35,35");
-
-    // whisper of crimson stipple embers near the vortex crest / headline
-    S.embers = [];
-    for (let i = 0; i < CONFIG.emberCount; i++) {
-      S.embers.push({
-        ang: -Math.PI / 2 + (rng() - 0.5) * 1.15,
-        rNorm: 0.6 + rng() * 0.34,
-        drift: 0.018 + rng() * 0.05,
-        size: 0.8 + rng() * 1.2,
-        alpha: 0.1 + rng() * 0.28,
-        phase: rng() * MATH_TAU,
-        twinkle: 0.5 + rng() * 1.3,
-      });
-    }
+    // pre-rendered soft glint sprite
+    const s = document.createElement("canvas");
+    s.width = 32;
+    s.height = 32;
+    const g = s.getContext("2d");
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, "rgba(24,24,27,0.9)");
+    grad.addColorStop(0.35, "rgba(24,24,27,0.35)");
+    grad.addColorStop(1, "rgba(24,24,27,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 32, 32);
+    S.glintSprite = s;
 
     if (reduceMQ.matches) {
       for (const st of S.stars) {
@@ -1796,8 +919,20 @@ void main() {
         st.mode = "delay";
         st.t = 0;
         st.delay = 0.15 + rng() * 1.2;
-        // respawn somewhere brand new (keeps object identity)
-        Object.assign(st, makeStar(false, st));
+        // respawn somewhere brand new
+        const fresh = makeStar(false);
+        st.x = fresh.x;
+        st.y = fresh.y;
+        st.size = fresh.size;
+        st.sprite = fresh.sprite;
+        st.maxAlpha = fresh.maxAlpha;
+        st.vx = fresh.vx;
+        st.vy = fresh.vy;
+        st.phase = fresh.phase;
+        st.twinkle = fresh.twinkle;
+        st.durIn = fresh.durIn;
+        st.durHold = fresh.durHold;
+        st.durOut = fresh.durOut;
       }
     }
   }
@@ -1845,16 +980,6 @@ void main() {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    // 1) cosmic dust fluid rendered onto the paper (behind the vortex ink)
-    if (S.fluid) {
-      if (!reduceMQ.matches) {
-        const dt = Math.min(S.frameDt || 0.016, 1 / 30);
-        fluidStep(dt, L, S.time);
-      }
-      fluidRender();
-    }
-
-    // 2) rigid tilted vortex composited over the dust
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(S.program);
@@ -1868,253 +993,13 @@ void main() {
     gl.uniform1f(S.u.uTime, S.time);
     gl.bindTexture(gl.TEXTURE_2D, S.tex);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    // 3) foreground wisps sweeping across the rim (true 3D depth feel)
-    if (S.fluid) {
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      fluidRender(0.68);
-    }
     gl.disable(gl.BLEND);
-  }
-
-  function drawCompassRing(x, y, r, fade, t) {
-    const op = CONFIG.constellationOpacity * fade;
-    octx.save();
-    octx.translate(x, y);
-    octx.lineWidth = 0.6;
-    octx.strokeStyle = "rgba(217,35,35," + (op * 0.9).toFixed(3) + ")";
-    octx.beginPath();
-    octx.arc(0, 0, r, 0, MATH_TAU);
-    octx.stroke();
-    octx.strokeStyle = "rgba(63,63,70," + (op * 0.7).toFixed(3) + ")";
-    octx.beginPath();
-    octx.arc(0, 0, r * 0.55, 0, MATH_TAU);
-    octx.stroke();
-    octx.beginPath();
-    for (let k = 0; k < 4; k++) {
-      const a = (k * Math.PI) / 2;
-      octx.moveTo(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62);
-      octx.lineTo(Math.cos(a) * r * 1.14, Math.sin(a) * r * 1.14);
-    }
-    octx.stroke();
-    octx.fillStyle = "rgba(217,35,35," + op.toFixed(3) + ")";
-    octx.beginPath();
-    octx.arc(0, 0, 1.2, 0, MATH_TAU);
-    octx.fill();
-    octx.restore();
-  }
-
-  function drawCharts(L) {
-    const op = CONFIG.constellationOpacity;
-    if (op <= 0.01 || !octx) return;
-    octx.save();
-    octx.setLineDash([0.7, 10]);
-    octx.lineWidth = 0.7;
-    const A = L.discScalePx * 1.18;
-    const arcs = [
-      { f: 0.92, a: op * 0.4, from: 0.35, to: 2.2, crimson: true },
-      { f: 1.16, a: op * 0.3, from: -2.6, to: -0.7, crimson: false },
-      { f: 1.34, a: op * 0.28, from: 2.9, to: 4.9, crimson: true },
-    ];
-    for (const arc of arcs) {
-      octx.strokeStyle = arc.crimson
-        ? "rgba(217,35,35," + arc.a.toFixed(3) + ")"
-        : "rgba(63,63,70," + arc.a.toFixed(3) + ")";
-      octx.beginPath();
-      octx.ellipse(L.cx, L.cy, A * arc.f, A * arc.f * L.squash, L.tiltRad, arc.from, arc.to);
-      octx.stroke();
-    }
-    octx.setLineDash([]);
-    for (const ch of S.chartAnchors) {
-      const fade = zoneFade(ch.x, ch.y);
-      if (fade < 0.15) continue;
-      if (ch.type === "ring") drawCompassRing(ch.x, ch.y, ch.r, fade, S.time);
-    }
-    octx.restore();
-  }
-
-  /* ------------- living randomized constellation webs ---------------- *
-   * Crossing-free Prim/MST webs of 3-5 well-spaced open-space stars:
-   * edges respect [minEdge, maxEdge], keep a breathing gap around every
-   * star, draw in sequentially, hold calmly, then dissolve.             */
-
-  function quadrantOf(st) {
-    return (st.x < S.width * 0.5 ? 0 : 1) + (st.y < S.height * 0.5 ? 0 : 2);
-  }
-
-  function segsCross(a, b, c, d) {
-    const o = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-    const o1 = o(a, b, c);
-    const o2 = o(a, b, d);
-    const o3 = o(c, d, a);
-    const o4 = o(c, d, b);
-    return o1 * o2 < 0 && o3 * o4 < 0;
-  }
-
-  function inAnyConstellation(star) {
-    for (const c of S.constellations) {
-      if (!c.dying && c.members.indexOf(star) !== -1) return true;
-    }
-    return false;
-  }
-
-  function tryCreateConstellation(liveStars) {
-    const isMobile = S.isMobile;
-    const minE = (isMobile ? 0.85 : 1) * CONFIG.constellationMinEdge;
-    const maxE = (isMobile ? 0.78 : 1) * CONFIG.constellationMaxEdge;
-    const pool = liveStars.filter(
-      (e) =>
-        e.alpha > 0.38 &&
-        e.st.mode === "hold" &&
-        !inAnyConstellation(e.st) &&
-        zoneFade(e.st.x, e.st.y) > 0.55
-    );
-    if (pool.length < 3) return;
-
-    const used = {};
-    let usedCount = 0;
-    for (const c of S.constellations) {
-      if (!c.dying && c.members[0]) {
-        const q = quadrantOf(c.members[0]);
-        if (!used[q]) {
-          used[q] = true;
-          usedCount++;
-        }
-      }
-    }
-    let seeds = pool.filter((e) => !used[quadrantOf(e.st)]);
-    if (!seeds.length) {
-      if (usedCount >= 3) seeds = pool;
-      else return;
-    }
-    const seed = seeds[Math.floor(Math.random() * seeds.length)].st;
-    const members = [seed];
-    const edges = [];
-    const ext = [];
-    for (const c of S.constellations) {
-      if (c.dying) continue;
-      for (const e of c.edges) ext.push([c.members[e[0]], c.members[e[1]]]);
-    }
-    let guard = 0;
-    while (members.length < 5 && guard++ < 60) {
-      let best = null;
-      let bestD = Infinity;
-      for (const ent of pool) {
-        const cand = ent.st;
-        if (members.indexOf(cand) !== -1) continue;
-        let dMin = Infinity;
-        let near = null;
-        for (const m of members) {
-          const d = Math.hypot(m.x - cand.x, m.y - cand.y);
-          if (d < dMin) {
-            dMin = d;
-            near = m;
-          }
-        }
-        if (dMin < minE || dMin > maxE || dMin >= bestD) continue;
-        let bad = false;
-        for (const [p, q] of ext) if (segsCross(near, cand, p, q)) { bad = true; break; }
-        if (bad) continue;
-        for (const e of edges) if (segsCross(near, cand, members[e[0]], members[e[1]])) { bad = true; break; }
-        if (bad) continue;
-        bestD = dMin;
-        best = { cand, nearIdx: members.indexOf(near) };
-      }
-      if (!best) break;
-      edges.push([best.nearIdx, members.length]);
-      members.push(best.cand);
-    }
-    if (members.length < 3) return;
-    S.constellations.push({
-      members,
-      edges,
-      born: S.time,
-      hold: 8 + Math.random() * 5,
-      inDur: 2.2,
-      outDur: 1.4,
-      dying: false,
-      dieAt: 0,
-    });
-  }
-
-  function updateConstellations(liveStars, liveMap) {
-    const now = S.time;
-    for (let i = S.constellations.length - 1; i >= 0; i--) {
-      const c = S.constellations[i];
-      if (!c.dying) {
-        const gone = c.members.some((m) => !liveMap.has(m) || liveMap.get(m) < 0.12);
-        if (gone || now - c.born > c.inDur + c.hold) {
-          c.dying = true;
-          c.dieAt = now;
-        }
-      } else if (now - c.dieAt > c.outDur) {
-        S.constellations.splice(i, 1);
-      }
-    }
-    let active = 0;
-    for (const c of S.constellations) if (!c.dying) active++;
-    const maxC = S.isMobile ? CONFIG.constellationsMobile : CONFIG.constellationsDesktop;
-    if (active < maxC && Math.random() < 0.22) tryCreateConstellation(liveStars);
-  }
-
-  function drawConstellations(liveMap) {
-    const op = CONFIG.constellationOpacity;
-    if (op <= 0.01 || !S.constellations.length) return;
-    const now = S.time;
-    const gap = CONFIG.constellationGap;
-    octx.save();
-    octx.lineWidth = 0.75;
-    octx.lineCap = "round";
-    for (const c of S.constellations) {
-      const age = now - c.born;
-      const fadeIn = smoothstep(clamp(age / c.inDur, 0, 1));
-      const fadeOut = c.dying ? 1 - smoothstep(clamp((now - c.dieAt) / c.outDur, 0, 1)) : 1;
-      const base = op * fadeIn * fadeOut;
-      if (base <= 0.01) continue;
-      const progress = (age / c.inDur) * c.edges.length;
-      for (let i = 0; i < c.edges.length; i++) {
-        const frac = clamp(progress - i, 0, 1);
-        if (frac <= 0) break;
-        const a = c.members[c.edges[i][0]];
-        const b = c.members[c.edges[i][1]];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const len = Math.hypot(dx, dy);
-        if (len < gap * 2 + 4) continue;
-        const ux = dx / len;
-        const uy = dy / len;
-        const la = liveMap.get(a) || 0;
-        const lb = liveMap.get(b) || 0;
-        const alpha = base * (0.55 + 0.45 * Math.min(la, lb));
-        if (alpha <= 0.012) continue;
-        const x1 = a.x + ux * gap;
-        const y1 = a.y + uy * gap;
-        let x2 = b.x - ux * gap;
-        let y2 = b.y - uy * gap;
-        if (frac < 1) {
-          x2 = x1 + (x2 - x1) * frac;
-          y2 = y1 + (y2 - y1) * frac;
-        }
-        octx.strokeStyle =
-          i % 2 === 0
-            ? "rgba(200,35,44," + (alpha * 0.95).toFixed(3) + ")"
-            : "rgba(63,63,70," + (alpha * 0.8).toFixed(3) + ")";
-        octx.beginPath();
-        octx.moveTo(x1, y1);
-        octx.lineTo(x2, y2);
-        octx.stroke();
-      }
-    }
-    octx.restore();
   }
 
   function drawOverlay(L, dt) {
     if (!octx) return;
     octx.clearRect(0, 0, S.width, S.height);
     const live = !reduceMQ.matches;
-
-    drawCharts(L);
 
     // ---- outer dust -------------------------------------------------
     for (let i = 0; i < S.dust.length; i++) {
@@ -2130,12 +1015,11 @@ void main() {
       const zf = zoneFade(d.x, d.y);
       if (zf <= 0.03) continue;
       const tw = 0.72 + 0.28 * Math.sin(S.time * 0.8 + d.phase);
-      const rgb = d.crimson ? "217,35,35" : "24,24,27";
-      octx.fillStyle = "rgba(" + rgb + "," + (d.alpha * zf * tw).toFixed(3) + ")";
+      octx.fillStyle = "rgba(24,24,27," + (d.alpha * zf * tw).toFixed(3) + ")";
       octx.fillRect(d.x, d.y, d.size, d.size);
     }
 
-    // ---- inner glints orbiting the accretion paths --------------------
+    // ---- inner glints orbiting the dark rings ------------------------
     if (S.glintSprite) {
       const radiusBase = L.discScalePx;
       const cosT = Math.cos(L.tiltRad);
@@ -2150,42 +1034,19 @@ void main() {
         const tw = 0.6 + 0.4 * Math.sin(S.time * g.twinkle + g.phase);
         const s = g.size * (2.6 + tw);
         octx.globalAlpha = clamp(g.alpha * tw, 0, 0.6);
-        octx.drawImage(g.crimson ? S.glintSpriteCrimson : S.glintSprite, x - s / 2, y - s / 2, s, s);
+        octx.drawImage(S.glintSprite, x - s / 2, y - s / 2, s, s);
       }
       octx.globalAlpha = 1;
     }
 
-    // ---- crimson embers drifting off the crest ------------------------
-    if (S.embers.length) {
-      const cosT = Math.cos(L.tiltRad);
-      const sinT = Math.sin(L.tiltRad);
-      for (let i = 0; i < S.embers.length; i++) {
-        const em = S.embers[i];
-        const a = em.ang + S.time * em.drift;
-        const r = em.rNorm * L.discScalePx;
-        const ex = Math.cos(a) * r;
-        const ey = Math.sin(a) * r * L.squash;
-        const x = L.cx + ex * cosT - ey * sinT;
-        const y = L.cy + ex * sinT + ey * cosT;
-        const f = zoneFade(x, y);
-        if (f < 0.05) continue;
-        const tw = 0.55 + 0.45 * Math.sin(S.time * em.twinkle + em.phase);
-        octx.fillStyle = "rgba(217,35,35," + (em.alpha * f * tw).toFixed(3) + ")";
-        octx.fillRect(x, y, em.size, em.size);
-      }
-    }
-
-    // ---- respawning fine-art stars (3 parallax depths) ----------------
-    const liveStars = [];
-    const liveMap = new Map();
+    // ---- respawning grainy sparkle stars ------------------------------
     for (let i = 0; i < S.stars.length; i++) {
       const st = S.stars[i];
       if (live) {
         advanceStar(st, dt);
         if (st.mode === "hold" || st.mode === "in") {
-          const speedK = st.depth === 0 ? 0.55 : st.depth === 2 ? 1.55 : 1;
-          st.x += st.vx * dt * speedK;
-          st.y += st.vy * dt * speedK;
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
           if (st.x < 0) st.x = S.width;
           if (st.x > S.width) st.x = 0;
           if (st.y < 0) st.y = S.height;
@@ -2196,37 +1057,11 @@ void main() {
       if (alpha <= 0.012) continue;
       alpha *= zoneFade(st.x, st.y);
       if (alpha <= 0.012) continue;
-      liveStars.push({ st, alpha });
-      liveMap.set(st, alpha);
+      const s = st.size;
+      octx.globalAlpha = alpha;
+      octx.drawImage(st.sprite, st.x - s / 2, st.y - s / 2, s, s);
     }
-
-    updateConstellations(liveStars, liveMap);
-    drawConstellations(liveMap);
-
-    if (starAtlasCache.ready) {
-      const atlasC = starAtlasCache.crimson;
-      const atlasK = starAtlasCache.charcoal;
-      const cw = starAtlasCache.cellW;
-      const ch = starAtlasCache.cellH;
-      for (let i = 0; i < liveStars.length; i++) {
-        const { st, alpha } = liveStars[i];
-        const s = st.size;
-        const src = st.kind === "crimson" ? atlasC : atlasK;
-        octx.globalAlpha = alpha;
-        octx.drawImage(
-          src,
-          st.cell.col * cw,
-          st.cell.row * ch,
-          cw,
-          ch,
-          st.x - s / 2,
-          st.y - s / 2,
-          s,
-          s
-        );
-      }
-      octx.globalAlpha = 1;
-    }
+    octx.globalAlpha = 1;
 
     // ---- debug crosshair ---------------------------------------------
     if (isDebug) {
@@ -2254,7 +1089,6 @@ void main() {
   }
 
   function render(dt) {
-    S.frameDt = dt;
     const L = currentLayout();
     if (S.webgl && S.imageReady) drawGL(L);
     else if (!S.webgl) updateFallback();
@@ -2461,7 +1295,6 @@ void main() {
     measure();
     buildDecor();
     mountDebugPanel();
-    ensureStarAtlas();
     if (reduceMQ.matches) render(0);
     startLoop();
 
