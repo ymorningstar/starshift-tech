@@ -40,8 +40,8 @@ export const CONFIG = {
   imgCenterY: 0.5128,
   tiltDeg: 20.4, // artwork diagonal: bottom-left → top-right (rigid orbit)
   squashY: 0.322,
-  discScale: 0.96, // displayed image width / hero width (desktop)
-  mobileDiscScale: 1.28,
+  discScale: 1.1, // displayed image width / hero width (desktop)
+  mobileDiscScale: 1.38,
 
   // Orbital motion (rigid, single cohesive orbit)
   spinSpeed: 0.085, // rad/s
@@ -60,8 +60,15 @@ export const CONFIG = {
   crimsonEmberColor: "#FF6B4A",
   crimsonIntensity: 1.05, // 0 = pure charcoal, 1.4 = heavily crimson
   crimsonEmberGlow: 0.6, // hot ember flecks on the brightest filaments
-  smokeOpacity: 0.18, // silky plume alpha (0.08–0.24 sweet spot)
+  smokeOpacity: 0.0, // shader haze off — the instanced inflow carries the art
   smokeSpeed: 0.05, // slow-motion ink-diffusion drift
+
+  // Inward 3D tidal inflow ribbons (cosmic dust being swallowed)
+  inflowOpacity: 1.0,
+  inflowSpritesDesktop: 620,
+  inflowSpritesMobile: 300,
+  inflowMaxStreams: 2,
+  inflowOpeningMs: 11000,
 
   // Atmosphere
   grainOpacity: 0.05,
@@ -71,10 +78,10 @@ export const CONFIG = {
   veilColor: "#F4EFE7",
 
   // Canvas 2D layer budgets
-  starCount: 38,
-  mobileStarCount: 26,
-  crimsonStarRatio: 0.42,
-  constellationOpacity: 0.26,
+  starCount: 40,
+  mobileStarCount: 28,
+  crimsonStarRatio: 0.55,
+  constellationOpacity: 0.5,
   dustCount: 80,
   glintCount: 26,
   emberCount: 16,
@@ -351,6 +358,11 @@ function mountHeroVortex() {
     chartAnchors: [],
     fallbackGlow: null,
     fallbackImg: null,
+    inflow: null,
+    streams: [],
+    feeds: [],
+    nextSpawnAt: 0,
+    constellation: null,
   };
 
   const rng = mulberry32(20261217);
@@ -459,6 +471,7 @@ function mountHeroVortex() {
     gl.uniform1f(S.u.uLodBias, -0.5);
 
     loadTexture(gl);
+    initInflow();
     S.webgl = true;
     return true;
   }
@@ -523,13 +536,394 @@ function mountHeroVortex() {
     if (!gl) return;
     if (S.tex) gl.deleteTexture(S.tex);
     if (S.program) gl.deleteProgram(S.program);
+    if (S.inflow) {
+      if (S.inflow.atlasTex) gl.deleteTexture(S.inflow.atlasTex);
+      if (S.inflow.prog) gl.deleteProgram(S.inflow.prog);
+      if (S.inflow.cornerBuf) gl.deleteBuffer(S.inflow.cornerBuf);
+      if (S.inflow.instBuf) gl.deleteBuffer(S.inflow.instBuf);
+      if (S.inflow.vao) gl.deleteVertexArray(S.inflow.vao);
+    }
     S.gl = null;
     S.tex = null;
     S.program = null;
+    S.inflow = null;
     S.webgl = false;
   }
 
-  /* --------------------------- fallback image -------------------------- */
+  /* -------------------- 3D tidal inflow ribbons ---------------------- *
+   * Cosmic dust streams are being pulled INTO the black hole: Keplerian
+   * 3D paths that spiral inward, stretch tangentially and are swallowed.
+   * Rendered as instanced watercolor-ink wisps from an in-memory atlas,
+   * split into behind/in-front of the disc for true occlusion.          */
+
+  const WISP_VERT_SRC = `#version 300 es
+layout(location = 0) in vec2 aCorner;
+layout(location = 1) in vec2 aCenter;
+layout(location = 2) in vec2 aSizeRot;
+layout(location = 3) in vec4 aTint;
+layout(location = 4) in float aCell;
+uniform vec2 uRes;
+out vec2 vUv;
+out vec4 vTint;
+void main() {
+  float c = cos(aSizeRot.y);
+  float s = sin(aSizeRot.y);
+  vec2 p = vec2(aCorner.x * c - aCorner.y * s, aCorner.x * s + aCorner.y * c) * aSizeRot.x;
+  vec2 px = aCenter + p;
+  gl_Position = vec4(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0, 0.0, 1.0);
+  float cell = floor(aCell + 0.5);
+  vec2 off = vec2(mod(cell, 2.0), floor(cell / 2.0)) * 0.5;
+  vUv = off + (aCorner * 0.5 + 0.5) * 0.5;
+  vTint = aTint;
+}`;
+
+  const WISP_FRAG_SRC = `#version 300 es
+precision highp float;
+in vec2 vUv;
+in vec4 vTint;
+uniform sampler2D uAtlas;
+out vec4 outColor;
+void main() {
+  float a = texture(uAtlas, vUv).a * vTint.a;
+  if (a < 0.004) discard;
+  outColor = vec4(vTint.rgb * a, a);
+}`;
+
+  function makeWispAtlas() {
+    const CELL = 512;
+    const c = document.createElement("canvas");
+    c.width = CELL * 2;
+    c.height = CELL * 2;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, c.width, c.height);
+    const rr = mulberry32(90210);
+    const ink = (alpha) => "rgba(255,255,255," + alpha.toFixed(3) + ")";
+
+    const strand = (x0, y0, x1, y1, w, alpha, curl) => {
+      const mx = (x0 + x1) / 2 + (rr() - 0.5) * curl;
+      const my = (y0 + y1) / 2 + (rr() - 0.5) * curl;
+      g.strokeStyle = ink(alpha);
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo(mx, my, x1, y1);
+      g.stroke();
+    };
+
+    for (let cell = 0; cell < 4; cell++) {
+      const ox = (cell % 2) * CELL;
+      const oy = Math.floor(cell / 2) * CELL;
+      g.save();
+      g.translate(ox, oy);
+      g.beginPath();
+      g.rect(0, 0, CELL, CELL);
+      g.clip();
+      g.lineCap = "round";
+
+      if (cell === 0) {
+        // long curling filament bundle
+        for (let i = 0; i < 16; i++) {
+          const y0 = rr() * CELL;
+          const x0 = -20 + rr() * 40;
+          const x1 = CELL + 20 - rr() * 40;
+          strand(x0, y0, x1, y0 + (rr() - 0.5) * 150, 0.6 + rr() * 1.9, 0.25 + rr() * 0.5, 220);
+          if (i % 2) strand(x0 + 10, y0 + 18, x1 - 10, y0 + 10 + (rr() - 0.5) * 120, 0.5 + rr(), 0.18 + rr() * 0.35, 260);
+        }
+      } else if (cell === 1) {
+        // billowing nebula wave
+        for (let i = 0; i < 11; i++) {
+          const y0 = 30 + rr() * 190;
+          strand(-30, y0, CELL + 30, y0 + (rr() - 0.2) * 120, 3 + rr() * 7, 0.08 + rr() * 0.14, 300);
+        }
+        for (let i = 0; i < 7; i++) {
+          const y0 = 40 + rr() * 170;
+          strand(0, y0, CELL, y0 + (rr() - 0.5) * 100, 1 + rr() * 2, 0.12 + rr() * 0.2, 260);
+        }
+      } else if (cell === 2) {
+        // fine tendril
+        for (let i = 0; i < 7; i++) {
+          const y0 = 20 + rr() * 210;
+          strand(-20, y0, CELL + 20, y0 + (rr() - 0.5) * 90, 0.45 + rr() * 0.7, 0.3 + rr() * 0.5, 200);
+        }
+      } else {
+        // dense dust curl: short strokes + spray
+        for (let i = 0; i < 26; i++) {
+          const x0 = rr() * CELL;
+          const y0 = rr() * CELL;
+          strand(x0, y0, x0 + (rr() - 0.5) * 90, y0 + (rr() - 0.5) * 90, 0.5 + rr() * 1.2, 0.2 + rr() * 0.45, 120);
+        }
+      }
+
+      // fibrous speckle along the strokes
+      const specks = cell === 3 ? 240 : 150;
+      for (let i = 0; i < specks; i++) {
+        const x = rr() * CELL;
+        const y = rr() * CELL;
+        g.fillStyle = ink(0.12 + rr() * 0.4);
+        g.fillRect(x, y, rr() < 0.7 ? 1 : 2, 1);
+      }
+      g.restore();
+    }
+    return c;
+  }
+
+  function initInflow() {
+    const gl = S.gl;
+    if (!gl) return;
+    const vs = compile(gl, gl.VERTEX_SHADER, WISP_VERT_SRC);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, WISP_FRAG_SRC);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+    const capacity = S.isMobile ? CONFIG.inflowSpritesMobile : CONFIG.inflowSpritesDesktop;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    const cornerBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuf);
+    const corners = new Float32Array([
+      -0.5, -0.5, 0.5, -0.5, 0.5, 0.5,
+      -0.5, -0.5, 0.5, 0.5, -0.5, 0.5,
+    ]);
+    gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(0, 0);
+
+    const instBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, capacity * 9 * 4, gl.DYNAMIC_DRAW);
+    const stride = 9 * 4;
+    const attrs = [
+      [1, 2, 0],
+      [2, 2, 8],
+      [3, 4, 16],
+      [4, 1, 32],
+    ];
+    for (const [loc, n, off] of attrs) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, n, gl.FLOAT, false, stride, off);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+    gl.bindVertexArray(null);
+
+    const atlasTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, makeWispAtlas());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    S.inflow = {
+      prog,
+      vao,
+      cornerBuf,
+      instBuf,
+      atlasTex,
+      capacity,
+      uRes: gl.getUniformLocation(prog, "uRes"),
+      uAtlas: gl.getUniformLocation(prog, "uAtlas"),
+      behind: new Float32Array(capacity * 9),
+      front: new Float32Array(capacity * 9),
+      behindCount: 0,
+      frontCount: 0,
+    };
+    S.streams = [];
+    S.feeds = [];
+    S.nextSpawnAt = 0;
+  }
+
+  function spawnOpeningStream() {
+    // enters from the top-left area near the star logo, curling inward
+    const L = currentLayout();
+    const cornerX = S.width * 0.16;
+    const cornerY = S.height * 0.12;
+    const dx = cornerX - L.cx;
+    const dy = cornerY - L.cy;
+    const cosT = Math.cos(L.tiltRad);
+    const sinT = Math.sin(L.tiltRad);
+    const gx = cosT * dx + sinT * dy;
+    const gy = (-sinT * dx + cosT * dy) / Math.max(0.2, L.squash);
+    // follow the corner's ray, starting further out so the ribbon visibly
+    // sweeps through the logo area and curls into the disc
+    const cornerR = Math.hypot(gx, gy) / Math.max(1, L.discScalePx);
+    const r0 = Math.max(1.7, cornerR * 2.3);
+    S.streams.push({
+      born: S.time - (reduceMQ.matches ? 3.5 : 0.9), // tail already unfurling
+      duration: CONFIG.inflowOpeningMs / 1000,
+      seed: 7.31,
+      r0,
+      rEnd: 0.3,
+      phi0: Math.atan2(gy, gx),
+      dir: 1,
+      z0: 0.55,
+      width: 0.24,
+      size: 0.3,
+      alpha: 0.55,
+      count: 220,
+      step: 0.0046,
+      cell: 1,
+      opening: true,
+      fed: false,
+    });
+    S.nextSpawnAt = S.time + 2.2;
+  }
+
+  function spawnRandomStream() {
+    const rr = Math.random;
+    const r0 = 1.25 + rr() * 0.85;
+    S.streams.push({
+      born: S.time,
+      duration: 7 + rr() * 8,
+      seed: rr() * 100,
+      r0,
+      rEnd: 0.3,
+      phi0: rr() * MATH_TAU,
+      dir: rr() < 0.5 ? 1 : -1,
+      z0: (rr() - 0.5) * 0.9,
+      width: 0.1 + rr() * 0.24,
+      size: 0.22 + rr() * 0.26,
+      alpha: 0.42 + rr() * 0.32,
+      count: 70 + Math.floor(rr() * 60),
+      step: 0.01,
+      cell: rr() < 0.55 ? 1 : 3,
+      opening: false,
+      fed: false,
+    });
+  }
+
+  function pseudo(i, seed) {
+    const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function lerp3(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
+  const TINT_FAR = [0.878, 0.282, 0.282];
+  const TINT_MID = [0.851, 0.137, 0.137];
+  const TINT_DEEP = [0.561, 0.071, 0.106];
+  const TINT_EMBER = [1.0, 0.47, 0.32];
+  const TINT_PLASMA = [1.0, 0.945, 0.9];
+
+  function buildInflow(L) {
+    const inf = S.inflow;
+    if (!inf) return;
+    let bi = 0;
+    let fi = 0;
+    const B = inf.behind;
+    const F = inf.front;
+    const cap = inf.capacity;
+
+    // stream lifecycle
+    for (let s = S.streams.length - 1; s >= 0; s--) {
+      const st = S.streams[s];
+      const head = (S.time - st.born) / st.duration;
+      const tail = head - (st.count - 1) * st.step;
+      if (tail > 1.12) {
+        S.streams.splice(s, 1);
+        continue;
+      }
+      if (!st.fed && head >= 0.98) {
+        st.fed = true;
+        st.feedPhi =
+          st.phi0 + st.dir * 2.2 * (1 / Math.sqrt(0.35) - 1 / Math.sqrt(st.r0));
+        S.feeds.push({ phi: st.feedPhi, born: S.time });
+      }
+    }
+    if (S.streams.length < CONFIG.inflowMaxStreams && S.time >= S.nextSpawnAt) {
+      spawnRandomStream();
+      S.nextSpawnAt = S.time + 1.6 + Math.random() * 3.4;
+    }
+    while (S.feeds.length > 6) S.feeds.shift();
+
+    const cosT = Math.cos(L.tiltRad);
+    const sinT = Math.sin(L.tiltRad);
+    const lift = L.discScalePx * 0.1;
+
+    const push = (arr, idx, x, y, size, rot, tint, alpha, cell) => {
+      const o = idx * 9;
+      arr[o] = x;
+      arr[o + 1] = y;
+      arr[o + 2] = size;
+      arr[o + 3] = rot;
+      arr[o + 4] = tint[0];
+      arr[o + 5] = tint[1];
+      arr[o + 6] = tint[2];
+      arr[o + 7] = alpha;
+      arr[o + 8] = cell;
+    };
+
+    for (let s = 0; s < S.streams.length; s++) {
+      const st = S.streams[s];
+      const head = (S.time - st.born) / st.duration;
+      for (let j = 0; j < st.count; j++) {
+        const p = head - j * st.step;
+        if (p < 0 || p > 1.12) continue;
+        let fade = 1;
+        if (p > 1) fade = 1 - clamp((p - 1) / 0.12, 0, 1);
+        const pp = Math.min(p, 1);
+        const r = st.rEnd + (st.r0 - st.rEnd) * Math.pow(1 - pp, 1.55);
+        const phi = st.phi0 + st.dir * 2.2 * (1 / Math.sqrt(st.rEnd) - 1 / Math.sqrt(Math.max(r, st.rEnd)));
+        const wob = Math.sin(pp * 9.3 + st.seed) * 0.045 + Math.sin(pp * 21.7 + st.seed * 2.1) * 0.018;
+        const rAdj = Math.max(st.rEnd * 0.6, r * (1 + wob));
+        const phiAdj = phi + Math.sin(pp * 6.1 + st.seed * 1.7) * 0.07;
+        const z = st.z0 * (1 - pp) + Math.sin(pp * 4.7 + st.seed * 0.7) * 0.06;
+        const jit = pseudo(j, st.seed) - 0.5;
+        const nx = -Math.sin(phiAdj);
+        const ny = Math.cos(phiAdj);
+        const gx = Math.cos(phiAdj) * rAdj + nx * st.width * jit;
+        const gy = Math.sin(phiAdj) * rAdj + ny * st.width * jit;
+        const syS = gy * L.squash;
+        const x = L.cx + gx * cosT - syS * sinT;
+        const y = L.cy + gx * sinT + syS * cosT - z * lift;
+        if (x < -160 || x > S.width + 160 || y < -160 || y > S.height + 160) continue;
+
+        const j2 = pseudo(j + 99, st.seed);
+        const depthScale = 1 + z * 0.25;
+        const size = L.discScalePx * st.size * (0.65 + j2 * 0.8) * depthScale;
+        let alpha =
+          CONFIG.inflowOpacity *
+          st.alpha *
+          fade *
+          (0.2 + j2 * 0.38) *
+          smoothstep(clamp(pp / 0.06, 0, 1)) *
+          (0.75 + 0.25 * Math.sin(pp * 18 + st.seed));
+        // dissolve right at the rim — dust is being swallowed, not painted on
+        alpha *= smoothstep(clamp((rAdj - st.rEnd) / 0.14, 0, 1));
+        // foreground strands keep the ring detail readable
+        if (z >= 0 && rAdj < 0.62) alpha *= 0.35;
+        if (alpha <= 0.01) continue;
+
+        let tint = lerp3(TINT_FAR, TINT_MID, smoothstep(clamp(pp / 0.35, 0, 1)));
+        tint = lerp3(tint, TINT_DEEP, smoothstep(clamp((pp - 0.35) / 0.5, 0, 1)));
+        if (j % 9 === 2 && pp > 0.55) tint = TINT_EMBER;
+        if (j % 23 === 5 && pp > 0.8) {
+          tint = TINT_PLASMA;
+          alpha *= 0.55;
+        }
+
+        const rot = st.seed + j * 0.7 + phiAdj * 0.15;
+        const cell = (st.cell + (j % 5 === 0 ? 1 : 0)) % 4;
+        if (z < 0) {
+          if (bi < cap) push(B, bi++, x, y, size, rot, tint, alpha, cell);
+        } else {
+          if (fi < cap) push(F, fi++, x, y, size, rot, tint, alpha, cell);
+        }
+      }
+    }
+    inf.behindCount = bi;
+    inf.frontCount = fi;
+  }
+
 
   function enableFallback() {
     if (S.fallbackImg) return;
@@ -883,6 +1277,121 @@ function mountHeroVortex() {
     return c;
   }
 
+  // miniature astrolabe compass star (hairline rings + crosshair + rays)
+  function makeCompassSprite(size, kind) {
+    const SS = 4;
+    const px = Math.max(24, Math.ceil(size * SS));
+    const c = document.createElement("canvas");
+    c.width = px;
+    c.height = px;
+    const g = c.getContext("2d");
+    const half = px / 2;
+    const arm = half * 0.92;
+    const crimson = kind === "crimson";
+    const base = crimson ? "rgba(217,35,35," : "rgba(24,24,27,";
+
+    const halo = g.createRadialGradient(half, half, 0, half, half, half);
+    halo.addColorStop(0, base + "0.12)");
+    halo.addColorStop(0.6, base + "0.03)");
+    halo.addColorStop(1, base + "0)");
+    g.fillStyle = halo;
+    g.fillRect(0, 0, px, px);
+
+    const ring = (r, alpha, w) => {
+      g.strokeStyle = base + alpha + ")";
+      g.lineWidth = w;
+      g.beginPath();
+      g.arc(half, half, r, 0, MATH_TAU);
+      g.stroke();
+    };
+    ring(arm * 0.92, 0.5, 0.9);
+    ring(arm * 0.55, 0.34, 0.7);
+    g.strokeStyle = base + "0.45)";
+    g.lineWidth = 0.7;
+    g.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      g.moveTo(half + Math.cos(a) * arm * 0.55, half + Math.sin(a) * arm * 0.55);
+      g.lineTo(half + Math.cos(a) * arm * 0.96, half + Math.sin(a) * arm * 0.96);
+    }
+    g.stroke();
+    g.fillStyle = base + "0.9)";
+    g.beginPath();
+    g.moveTo(half, half - arm * 0.7);
+    g.quadraticCurveTo(half + arm * 0.02, half - arm * 0.02, half + arm * 0.7, half);
+    g.quadraticCurveTo(half + arm * 0.02, half + arm * 0.02, half, half + arm * 0.7);
+    g.quadraticCurveTo(half - arm * 0.02, half + arm * 0.02, half - arm * 0.7, half);
+    g.quadraticCurveTo(half - arm * 0.02, half - arm * 0.02, half, half - arm * 0.7);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.arc(half, half, arm * 0.07, 0, MATH_TAU);
+    g.fill();
+
+    g.globalCompositeOperation = "destination-out";
+    const specks = Math.round(px * 1.4);
+    for (let i = 0; i < specks; i++) {
+      g.globalAlpha = 0.12 + rng() * 0.45;
+      g.fillRect(rng() * px, rng() * px, 1, 1);
+    }
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    return c;
+  }
+
+  // miniature ringed orbital/planetary node
+  function makeNodeSprite(size, kind) {
+    const SS = 4;
+    const px = Math.max(24, Math.ceil(size * SS));
+    const c = document.createElement("canvas");
+    c.width = px;
+    c.height = px;
+    const g = c.getContext("2d");
+    const half = px / 2;
+    const arm = half * 0.9;
+    const crimson = kind === "crimson";
+    const base = crimson ? "rgba(217,35,35," : "rgba(24,24,27,";
+
+    const halo = g.createRadialGradient(half, half, 0, half, half, half);
+    halo.addColorStop(0, base + "0.14)");
+    halo.addColorStop(0.6, base + "0.04)");
+    halo.addColorStop(1, base + "0)");
+    g.fillStyle = halo;
+    g.fillRect(0, 0, px, px);
+
+    // two tilted orbit rings
+    const ring = (rx, ry, rot, alpha, w) => {
+      g.strokeStyle = base + alpha + ")";
+      g.lineWidth = w;
+      g.beginPath();
+      g.ellipse(half, half, rx, ry, rot, 0, MATH_TAU);
+      g.stroke();
+    };
+    ring(arm * 0.9, arm * 0.3, -0.5, 0.5, 0.8);
+    ring(arm * 0.66, arm * 0.22, 0.7, 0.32, 0.6);
+
+    // core
+    g.fillStyle = base + "0.92)";
+    g.beginPath();
+    g.arc(half, half, arm * 0.2, 0, MATH_TAU);
+    g.fill();
+    // moon on the outer ring
+    g.fillStyle = base + "0.8)";
+    g.beginPath();
+    g.arc(half + Math.cos(-0.5) * arm * 0.9, half - Math.sin(-0.5) * arm * 0.9 * 0.3, arm * 0.05, 0, MATH_TAU);
+    g.fill();
+
+    g.globalCompositeOperation = "destination-out";
+    const specks = Math.round(px * 1.2);
+    for (let i = 0; i < specks; i++) {
+      g.globalAlpha = 0.12 + rng() * 0.45;
+      g.fillRect(rng() * px, rng() * px, 1, 1);
+    }
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    return c;
+  }
+
   function makeStar(first) {
     let x = 0;
     let y = 0;
@@ -893,17 +1402,28 @@ function mountHeroVortex() {
       if (discRadiusPx(x, y) < 0.58) continue; // keep the funnel clean
       break;
     }
-    const size = 6 + rng() * 12;
+    const roll = rng();
+    const archetype = roll < 0.52 ? "sparkle" : roll < 0.74 ? "burst" : roll < 0.87 ? "compass" : "node";
     const kind = rng() < CONFIG.crimsonStarRatio ? "crimson" : "graphite";
-    const burst = rng() < (kind === "crimson" ? 0.42 : 0.18);
+    const burst = archetype === "burst";
+    const depth = rng() < 0.5 ? 0 : rng() < 0.66 ? 1 : 2; // far / mid / near
+    const size = (6 + rng() * 12) * (depth === 0 ? 0.72 : depth === 2 ? 1.28 : 1);
+    const sprite =
+      archetype === "compass"
+        ? makeCompassSprite(size, kind)
+        : archetype === "node"
+        ? makeNodeSprite(size, kind)
+        : makeStarSprite(size, kind, burst);
     return {
       x,
       y,
       size,
       kind,
       burst,
-      sprite: makeStarSprite(size, kind, burst),
-      maxAlpha: 0.3 + rng() * 0.6,
+      archetype,
+      depth,
+      sprite,
+      maxAlpha: (0.3 + rng() * 0.6) * (depth === 0 ? 0.75 : 1),
       vx: (rng() - 0.5) * 5,
       vy: (rng() - 0.5) * 4,
       phase: rng() * MATH_TAU,
@@ -922,6 +1442,7 @@ function mountHeroVortex() {
     S.decorH = S.height;
     const starCount = S.isMobile ? CONFIG.mobileStarCount : CONFIG.starCount;
     S.stars = [];
+    S.constellation = null;
     for (let i = 0; i < starCount; i++) S.stars.push(makeStar(true));
 
     S.dust = [];
@@ -1035,6 +1556,8 @@ function mountHeroVortex() {
         st.size = fresh.size;
         st.kind = fresh.kind;
         st.burst = fresh.burst;
+        st.archetype = fresh.archetype;
+        st.depth = fresh.depth;
         st.sprite = fresh.sprite;
         st.maxAlpha = fresh.maxAlpha;
         st.vx = fresh.vx;
@@ -1084,6 +1607,25 @@ function mountHeroVortex() {
     };
   }
 
+  function drawInflowLayer(side) {
+    const inf = S.inflow;
+    const gl = S.gl;
+    if (!inf || !gl) return;
+    const count = side === "behind" ? inf.behindCount : inf.frontCount;
+    if (count <= 0) return;
+    const arr = side === "behind" ? inf.behind : inf.front;
+    gl.useProgram(inf.prog);
+    gl.uniform2f(inf.uRes, glCanvas.width, glCanvas.height);
+    gl.bindVertexArray(inf.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, inf.instBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, arr.subarray(0, count * 9));
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, inf.atlasTex);
+    gl.uniform1i(inf.uAtlas, 0);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
+    gl.bindVertexArray(null);
+  }
+
   function drawGL(L) {
     const gl = S.gl;
     if (!gl) return;
@@ -1091,6 +1633,15 @@ function mountHeroVortex() {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    // cosmic dust flowing in from behind the disc, then the disc, then
+    // the wisps already caught by the foreground plane
+    buildInflow(L);
+    drawInflowLayer("behind");
+
+    gl.useProgram(S.program);
     gl.uniform2f(S.u.uRes, glCanvas.width, glCanvas.height);
     gl.uniform2f(S.u.uCenter, L.cx * S.dpr, L.cy * S.dpr);
     gl.uniform1f(S.u.uDiscScale, L.discScalePx * S.dpr);
@@ -1102,6 +1653,9 @@ function mountHeroVortex() {
 
     gl.bindTexture(gl.TEXTURE_2D, S.tex);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    drawInflowLayer("front");
+    gl.disable(gl.BLEND);
   }
 
   /* --------------------- celestial astrolabe charts ------------------- */
@@ -1170,13 +1724,13 @@ function mountHeroVortex() {
     if (op <= 0.01 || !octx) return;
     const t = S.time;
     octx.save();
-    octx.setLineDash([3, 9]);
-    octx.lineWidth = 0.6;
+    octx.setLineDash([0.7, 10]);
+    octx.lineWidth = 0.7;
     const A = L.discScalePx * 1.18;
     const arcs = [
-      { f: 0.92, a: op * 0.5, from: 0.35, to: 2.2, crimson: true },
-      { f: 1.16, a: op * 0.38, from: -2.6, to: -0.7, crimson: false },
-      { f: 1.34, a: op * 0.36, from: 2.9, to: 4.9, crimson: true },
+      { f: 0.92, a: op * 0.4, from: 0.35, to: 2.2, crimson: true },
+      { f: 1.16, a: op * 0.3, from: -2.6, to: -0.7, crimson: false },
+      { f: 1.34, a: op * 0.28, from: 2.9, to: 4.9, crimson: true },
     ];
     for (const arc of arcs) {
       octx.strokeStyle = arc.crimson
@@ -1196,12 +1750,90 @@ function mountHeroVortex() {
     octx.restore();
   }
 
+  // 100% randomized living constellation webs between open-space stars
+  function drawConstellations(liveStars) {
+    const op = CONFIG.constellationOpacity;
+    if (op <= 0.01) return;
+    const now = S.time;
+    let c = S.constellation;
+    const stale =
+      !c ||
+      now - c.born > c.duration ||
+      c.members.some((m) => m.mode !== "hold" && m.mode !== "in");
+    if (stale) {
+      const pool = liveStars.filter(
+        (e) => e.alpha > 0.25 && zoneFade(e.st.x, e.st.y) > 0.55 && e.st.mode !== "delay"
+      );
+      if (pool.length >= 3 && Math.random() < 0.85) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = pool[i];
+          pool[i] = pool[j];
+          pool[j] = t;
+        }
+        const n = Math.min(3 + Math.floor(Math.random() * 4), pool.length);
+        S.constellation = {
+          members: pool.slice(0, n).map((e) => e.st),
+          born: now,
+          duration: 8 + Math.random() * 6,
+        };
+      } else {
+        S.constellation = null;
+      }
+      c = S.constellation;
+    }
+    if (!c) return;
+    const age = now - c.born;
+    const base =
+      smoothstep(clamp(age / 1.6, 0, 1)) * smoothstep(clamp((c.duration - age) / 1.6, 0, 1));
+    if (base <= 0.01) return;
+    octx.save();
+    octx.lineWidth = 0.8;
+    for (let i = 0; i < c.members.length; i++) {
+      const a = c.members[i];
+      const b = c.members[(i + 1) % c.members.length];
+      const alpha = base * op * (0.35 + Math.min(starAlpha(a), starAlpha(b)) * 0.75);
+      if (alpha <= 0.012) continue;
+      octx.strokeStyle =
+        i % 2 === 0
+          ? "rgba(200,35,44," + alpha.toFixed(3) + ")"
+          : "rgba(63,63,70," + (alpha * 0.75).toFixed(3) + ")";
+      octx.beginPath();
+      octx.moveTo(a.x, a.y);
+      octx.lineTo(b.x, b.y);
+      octx.stroke();
+    }
+    octx.restore();
+  }
+
   function drawOverlay(L, dt) {
     if (!octx) return;
     octx.clearRect(0, 0, S.width, S.height);
     const live = !reduceMQ.matches;
 
     drawCharts(L);
+
+    // ---- accretion feeding flashes (swallowed dust reaction) ----------
+    if (S.feeds.length) {
+      for (let i = S.feeds.length - 1; i >= 0; i--) {
+        const f = S.feeds[i];
+        const age = S.time - f.born;
+        if (age > 1.1) {
+          S.feeds.splice(i, 1);
+          continue;
+        }
+        if (age < 0) continue;
+        const k = 1 - age / 1.1;
+        const R = L.discScalePx * 0.35;
+        octx.save();
+        octx.lineWidth = 0.5 + 2.2 * k;
+        octx.strokeStyle = "rgba(255,120,82," + (0.38 * k).toFixed(3) + ")";
+        octx.beginPath();
+        octx.ellipse(L.cx, L.cy, R, R * L.squash, L.tiltRad, f.phi - 0.14, f.phi + 0.14);
+        octx.stroke();
+        octx.restore();
+      }
+    }
 
     // ---- outer dust -------------------------------------------------
     for (let i = 0; i < S.dust.length; i++) {
@@ -1262,14 +1894,16 @@ function mountHeroVortex() {
       }
     }
 
-    // ---- respawning grainy sparkle stars ------------------------------
+    // ---- respawning grainy sparkle stars (3 parallax depths) ----------
+    const liveStars = [];
     for (let i = 0; i < S.stars.length; i++) {
       const st = S.stars[i];
       if (live) {
         advanceStar(st, dt);
         if (st.mode === "hold" || st.mode === "in") {
-          st.x += st.vx * dt;
-          st.y += st.vy * dt;
+          const speedK = st.depth === 0 ? 0.55 : st.depth === 2 ? 1.55 : 1;
+          st.x += st.vx * dt * speedK;
+          st.y += st.vy * dt * speedK;
           if (st.x < 0) st.x = S.width;
           if (st.x > S.width) st.x = 0;
           if (st.y < 0) st.y = S.height;
@@ -1280,6 +1914,14 @@ function mountHeroVortex() {
       if (alpha <= 0.012) continue;
       alpha *= zoneFade(st.x, st.y);
       if (alpha <= 0.012) continue;
+      liveStars.push({ st, alpha });
+    }
+
+    // living constellations drawn beneath their stars
+    drawConstellations(liveStars);
+
+    for (let i = 0; i < liveStars.length; i++) {
+      const { st, alpha } = liveStars[i];
       const s = st.size;
       octx.globalAlpha = alpha;
       octx.drawImage(st.sprite, st.x - s / 2, st.y - s / 2, s, s);
@@ -1513,13 +2155,30 @@ function mountHeroVortex() {
   const onAstroSwap = () => cleanup();
 
   const boot = () => {
-    const ok = initWebGL();
+    // paint the hero text/paper immediately; heavy GPU work (shader
+    // compile + wisp atlas) is deferred until after the first paint
     measure();
     buildDecor();
     mountDebugPanel();
-    if (!ok) enableFallback();
     if (reduceMQ.matches) render(0);
     startLoop();
+
+    const gpuBoot = () => {
+      let ok = false;
+      try {
+        ok = initWebGL();
+      } catch (err) {
+        console.warn("[HeroVortex] WebGL init failed:", err);
+      }
+      if (!ok) {
+        enableFallback();
+        return;
+      }
+      spawnOpeningStream();
+      if (reduceMQ.matches) render(0);
+    };
+
+    requestAnimationFrame(() => requestAnimationFrame(gpuBoot));
   };
 
   const ready = () => {
