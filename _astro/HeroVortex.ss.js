@@ -257,11 +257,13 @@ void main() {
 
   // ---- living crimson ink-wash plumes (slow up-left diffusion) -------
   vec2 sp = p;
-  vec2 sd = sp * 2.2 + vec2(fbm(sp * 1.7 + uTime * 0.02), fbm(sp * 1.7 + 7.1 - uTime * 0.016));
-  float smoke = fbm(sd * 1.3 + vec2(-0.28, -0.75) * uTime * uSmokeSpeed * 6.0);
+  // vertically stretched domain so wisps elongate like rising ink strands
+  vec2 sd = vec2(sp.x * 2.6, sp.y * 1.4) +
+            vec2(fbm(sp * 1.7 + uTime * 0.02), fbm(sp * 1.7 + 7.1 - uTime * 0.016));
+  float smoke = fbm(vec2(sd.x * 1.15, sd.y * 0.6) + vec2(-0.28, -0.75) * uTime * uSmokeSpeed * 6.0);
   float rimBand = smoothstep(0.50, 0.90, r) * (1.0 - smoothstep(1.05, 1.45, r));
   float dirBias = clamp(0.5 + 0.5 * dot(normalize(sp + vec2(1e-4)), normalize(vec2(-0.45, -0.89))), 0.0, 1.0);
-  float smokeA = smoothstep(0.56, 0.82, smoke) * rimBand * (0.18 + 1.1 * dirBias) * uSmokeAmt * uOpacity;
+  float smokeA = smoothstep(0.58, 0.83, smoke) * rimBand * (0.10 + 1.2 * dirBias) * uSmokeAmt * uOpacity;
 
   // ---- fine print grain (static, never boils or jitters) ------------
   float grainF = 0.965 + 0.07 * hash21(frag * 0.85);
