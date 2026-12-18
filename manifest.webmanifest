@@ -4,8 +4,8 @@
   "description": "Engineering studio building autonomous AI agents, formal-verification security tools, and production SaaS platforms.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#05070B",
-  "theme_color": "#090D16",
+  "background_color": "#F4EFE7",
+  "theme_color": "#D92323",
   "icons": [
     {
       "src": "/pwa-64x64.png",

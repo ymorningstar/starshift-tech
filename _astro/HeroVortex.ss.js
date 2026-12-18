@@ -54,18 +54,30 @@ export const CONFIG = {
   blackPoint: 0.5,
   inkColor: "#141414",
 
+  // Crimson accretion fusion + living ink-wash smoke (art direction)
+  crimsonColor: "#D92323",
+  crimsonDeepColor: "#991B1B",
+  crimsonEmberColor: "#FF6B4A",
+  crimsonIntensity: 1.05, // 0 = pure charcoal, 1.4 = heavily crimson
+  crimsonEmberGlow: 0.6, // hot ember flecks on the brightest filaments
+  smokeOpacity: 0.18, // silky plume alpha (0.08–0.24 sweet spot)
+  smokeSpeed: 0.05, // slow-motion ink-diffusion drift
+
   // Atmosphere
   grainOpacity: 0.05,
 
   // Readability veil behind the monospace paragraph / CTA
   paragraphVeilStrength: 0.7,
-  veilColor: "#f1f5f9",
+  veilColor: "#F4EFE7",
 
   // Canvas 2D layer budgets
-  starCount: 34,
-  mobileStarCount: 24,
+  starCount: 38,
+  mobileStarCount: 26,
+  crimsonStarRatio: 0.42,
+  constellationOpacity: 0.26,
   dustCount: 80,
   glintCount: 26,
+  emberCount: 16,
 };
 
 const MATH_TAU = Math.PI * 2;
@@ -127,6 +139,13 @@ uniform float uFeather;
 uniform float uWhite;
 uniform float uBlack;
 uniform vec3  uInk;
+uniform vec3  uCrimson;
+uniform vec3  uCrimsonDeep;
+uniform vec3  uEmber;
+uniform float uCrimsonAmt;
+uniform float uEmberAmt;
+uniform float uSmokeAmt;
+uniform float uSmokeSpeed;
 uniform float uImgCx;
 uniform float uImgCy;
 uniform float uImgScaleY;
@@ -146,6 +165,25 @@ float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
+}
+
+// smooth value noise + a two-octave FBM for organic ink-wash smoke
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.62 * vnoise(p);
+  p = p * 2.03 + vec2(17.3, -9.1);
+  v += 0.38 * vnoise(p);
+  return v;
 }
 
 // ink density from luminance: pure white and faint noise drop to 0
@@ -199,14 +237,41 @@ void main() {
 
   a = clamp(a * mask * uOpacity, 0.0, 1.0);
 
-  // cinematic film grain: fine, animated, infinite — modulates ink density
-  // on a ~24fps cadence so it reads as film, never as digital noise
-  float t = mod(floor(uTime * 24.0), 1024.0);
-  float grain = hash21(frag * 0.85 + vec2(t * 37.0, t * 17.0));
-  a = clamp(a * (0.90 + 0.16 * grain), 0.0, 1.0);
+  // ---- crimson accretion fusion (differential Keplerian flow) --------
+  float r = length(q);
+  float wn = fbm(q * 2.6 + vec2(0.0, uTime * 0.02));
+  vec2 wq = q + 0.24 * vec2(wn, fbm(q * 2.6 + 13.7 - vec2(uTime * 0.018, 0.0)) - 0.5);
+  float flowA = uThetaIn * (1.0 + 0.22 * (1.0 - smoothstep(0.2, 0.55, r)));
+  float fil = fbm(rot(flowA) * q * 6.2 + wq * 1.6);
+  float fil2 = fbm(rot(flowA * 0.86) * q * 3.1 + 9.2);
+  float band = smoothstep(0.08, 0.16, r) * (1.0 - smoothstep(0.60, 0.84, r));
+  vec3 crimsonTone = mix(uCrimsonDeep, uCrimson, smoothstep(0.12, 0.42, r));
+  float crimW = clamp(
+    (smoothstep(0.43, 0.68, fil) + 0.4 * smoothstep(0.55, 0.78, fil2)) *
+      band * uCrimsonAmt * (0.25 + 0.75 * a),
+    0.0, 1.0
+  );
+  float emberW = clamp(smoothstep(0.76, 0.92, fil) * band * uEmberAmt * smoothstep(0.35, 0.8, a), 0.0, 1.0);
+  vec3 col = mix(uInk, crimsonTone, crimW);
+  col = mix(col, uEmber, emberW);
+
+  // ---- living crimson ink-wash plumes (slow up-left diffusion) -------
+  vec2 sp = p;
+  vec2 sd = sp * 2.2 + vec2(fbm(sp * 1.7 + uTime * 0.02), fbm(sp * 1.7 + 7.1 - uTime * 0.016));
+  float smoke = fbm(sd * 1.3 + vec2(-0.28, -0.75) * uTime * uSmokeSpeed * 6.0);
+  float rimBand = smoothstep(0.50, 0.90, r) * (1.0 - smoothstep(1.05, 1.45, r));
+  float dirBias = clamp(0.5 + 0.5 * dot(normalize(sp + vec2(1e-4)), normalize(vec2(-0.45, -0.89))), 0.0, 1.0);
+  float smokeA = smoothstep(0.56, 0.82, smoke) * rimBand * (0.18 + 1.1 * dirBias) * uSmokeAmt * uOpacity;
+
+  // ---- fine print grain (static, never boils or jitters) ------------
+  float grainF = 0.965 + 0.07 * hash21(frag * 0.85);
+  float outA = clamp(a + smokeA * (1.0 - a), 0.0, 1.0) * grainF;
+  outA = clamp(outA, 0.0, 1.0);
+  vec3 outC = (col * a + uCrimson * smokeA * (1.0 - a)) * grainF;
+  outC = min(outC, vec3(outA));
 
   // premultiplied output for the transparent canvas
-  outColor = vec4(uInk * a, a);
+  outColor = vec4(outC, outA);
 }`;
 
 /* ------------------------------------------------------------------ */
@@ -279,6 +344,10 @@ function mountHeroVortex() {
     dust: [],
     glints: [],
     glintSprite: null,
+    glintSpriteCrimson: null,
+    embers: [],
+    chartAnchors: [],
+    fallbackGlow: null,
     fallbackImg: null,
   };
 
@@ -342,6 +411,13 @@ function mountHeroVortex() {
       uWhite: gl.getUniformLocation(prog, "uWhite"),
       uBlack: gl.getUniformLocation(prog, "uBlack"),
       uInk: gl.getUniformLocation(prog, "uInk"),
+      uCrimson: gl.getUniformLocation(prog, "uCrimson"),
+      uCrimsonDeep: gl.getUniformLocation(prog, "uCrimsonDeep"),
+      uEmber: gl.getUniformLocation(prog, "uEmber"),
+      uCrimsonAmt: gl.getUniformLocation(prog, "uCrimsonAmt"),
+      uEmberAmt: gl.getUniformLocation(prog, "uEmberAmt"),
+      uSmokeAmt: gl.getUniformLocation(prog, "uSmokeAmt"),
+      uSmokeSpeed: gl.getUniformLocation(prog, "uSmokeSpeed"),
       uImgCx: gl.getUniformLocation(prog, "uImgCx"),
       uImgCy: gl.getUniformLocation(prog, "uImgCy"),
       uImgScaleY: gl.getUniformLocation(prog, "uImgScaleY"),
@@ -358,17 +434,27 @@ function mountHeroVortex() {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 
     const ink = hexToRgb(CONFIG.inkColor);
+    const crimson = hexToRgb(CONFIG.crimsonColor);
+    const crimsonDeep = hexToRgb(CONFIG.crimsonDeepColor);
+    const ember = hexToRgb(CONFIG.crimsonEmberColor);
     gl.uniform1f(S.u.uSplitR, CONFIG.splitR);
     gl.uniform1f(S.u.uFeather, CONFIG.feather);
     gl.uniform1f(S.u.uWhite, CONFIG.whiteThreshold);
     gl.uniform1f(S.u.uBlack, CONFIG.blackPoint);
     gl.uniform3f(S.u.uInk, ink[0], ink[1], ink[2]);
+    gl.uniform3f(S.u.uCrimson, crimson[0], crimson[1], crimson[2]);
+    gl.uniform3f(S.u.uCrimsonDeep, crimsonDeep[0], crimsonDeep[1], crimsonDeep[2]);
+    gl.uniform3f(S.u.uEmber, ember[0], ember[1], ember[2]);
+    gl.uniform1f(S.u.uCrimsonAmt, CONFIG.crimsonIntensity);
+    gl.uniform1f(S.u.uEmberAmt, CONFIG.crimsonEmberGlow);
+    gl.uniform1f(S.u.uSmokeAmt, CONFIG.smokeOpacity);
+    gl.uniform1f(S.u.uSmokeSpeed, CONFIG.smokeSpeed);
     gl.uniform1f(S.u.uImgCx, CONFIG.imgCenterX);
     gl.uniform1f(S.u.uImgCy, CONFIG.imgCenterY);
     gl.uniform1f(S.u.uImgScaleY, IMG_SCALE_Y);
     gl.uniform1f(S.u.uMirrorX, CONFIG.mirror ? -1.0 : 1.0);
     gl.uniform1f(S.u.uOpacity, 1.0);
-    gl.uniform1f(S.u.uLodBias, -0.35);
+    gl.uniform1f(S.u.uLodBias, -0.5);
 
     loadTexture(gl);
     S.webgl = true;
@@ -394,6 +480,13 @@ function mountHeroVortex() {
       // the shader trims them with a negative LOD bias to stay crisp
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
+      // Anisotropic filtering keeps the rotated disc razor-sharp through
+      // every orbital angle (plain trilinear visibly softens mid-rotation).
+      const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (aniso) {
+        const maxA = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+        gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, maxA));
+      }
       S.imageReady = true;
     };
 
@@ -466,6 +559,25 @@ function mountHeroVortex() {
       "-webkit-mask-image:radial-gradient(ellipse 52% 30% at 49.3% 51.3%, #000 0%, #000 42%, rgba(0,0,0,.55) 62%, transparent 82%)",
       "mask-image:radial-gradient(ellipse 52% 30% at 49.3% 51.3%, #000 0%, #000 42%, rgba(0,0,0,.55) 62%, transparent 82%)",
     ].join(";");
+    // soft crimson ambient glow so the static fallback keeps the palette
+    const glow = document.createElement("div");
+    glow.setAttribute("aria-hidden", "true");
+    glow.style.cssText = [
+      "position:absolute",
+      "left:50%",
+      "top:" + ((S.autoY / Math.max(1, S.height)) * 100).toFixed(1) + "%",
+      "width:64%",
+      "height:34%",
+      "transform:translate(-50%,-50%)",
+      "pointer-events:none",
+      "z-index:0",
+      "border-radius:50%",
+      "mix-blend-mode:multiply",
+      "background:radial-gradient(ellipse at center, rgba(217,35,35,.18), rgba(217,35,35,.05) 45%, rgba(217,35,35,0) 72%)",
+    ].join(";");
+    hero.appendChild(glow);
+    S.fallbackGlow = glow;
+
     hero.appendChild(img);
     S.fallbackImg = img;
     startLoop();
@@ -547,6 +659,40 @@ function mountHeroVortex() {
     S.paraZones = veilRects;
     renderVeil();
 
+    // celestial chart anchors in the open margins (zone-gated when drawn)
+    const chartSeed = mulberry32(777);
+    const anchors = [
+      {
+        type: "ring",
+        x: S.width * (S.isMobile ? 0.16 : 0.12),
+        y: S.height * (S.isMobile ? 0.3 : 0.33),
+        r: S.isMobile ? 18 : 28,
+      },
+      {
+        type: "constellation",
+        x: S.width * (S.isMobile ? 0.82 : 0.84),
+        y: S.height * (S.isMobile ? 0.66 : 0.68),
+        r: S.isMobile ? 20 : 30,
+      },
+      {
+        type: "constellation",
+        x: S.width * (S.isMobile ? 0.86 : 0.89),
+        y: S.height * 0.22,
+        r: S.isMobile ? 14 : 22,
+      },
+    ];
+    for (const a of anchors) {
+      a.nodes = [];
+      const n = 4 + Math.floor(chartSeed() * 2);
+      for (let i = 0; i < n; i++) {
+        a.nodes.push({
+          dx: (chartSeed() - 0.5) * 2 * a.r,
+          dy: (chartSeed() - 0.5) * 2 * a.r,
+        });
+      }
+    }
+    S.chartAnchors = anchors;
+
     // large viewport changes (mobile ↔ desktop) respawn the 2D layer so
     // stars and dust are spread across the new hero box
     if (
@@ -622,10 +768,10 @@ function mountHeroVortex() {
     return q / disc;
   }
 
-  // pre-rendered sparkle sprite: long tapered 4-point arms, subtle diagonal
-  // shimmer arms (6-point feel on larger stars), soft halo with a dust ring,
-  // and a stippled grain fill so each star reads like ink dust
-  function makeStarSprite(size) {
+  // pre-rendered sparkle sprite: long tapered 4-point arms, optional radiant
+  // 8-point starburst (Logo echo), soft halo with a dust ring and a stippled
+  // grain fill. Palette mixes graphite/charcoal with vivid crimson.
+  function makeStarSprite(size, kind, burst) {
     const SS = 4; // supersample so the grain stays crisp when scaled down
     const px = Math.max(24, Math.ceil(size * SS));
     const c = document.createElement("canvas");
@@ -635,17 +781,21 @@ function mountHeroVortex() {
     const half = px / 2;
     const arm = half * 0.96;
     const waist = arm * 0.05;
+    const crimson = kind === "crimson";
+    const base = crimson ? "#D92323" : "#18181b";
+    const haloRgb = crimson ? "217,35,35" : "24,24,27";
+    const coreRgb = crimson ? "255,186,150" : "255,255,255";
 
     // faint halo
     const halo = g.createRadialGradient(half, half, 0, half, half, half);
-    halo.addColorStop(0, "rgba(24,24,27,0.10)");
-    halo.addColorStop(0.52, "rgba(24,24,27,0.03)");
-    halo.addColorStop(1, "rgba(24,24,27,0)");
+    halo.addColorStop(0, "rgba(" + haloRgb + ",0.11)");
+    halo.addColorStop(0.52, "rgba(" + haloRgb + ",0.035)");
+    halo.addColorStop(1, "rgba(" + haloRgb + ",0)");
     g.fillStyle = halo;
     g.fillRect(0, 0, px, px);
 
     // surrounding stipple dust around the tips
-    g.fillStyle = "#18181b";
+    g.fillStyle = base;
     const surround = Math.round(px * 0.22);
     for (let i = 0; i < surround; i++) {
       const a = rng() * MATH_TAU;
@@ -656,17 +806,38 @@ function mountHeroVortex() {
     g.globalAlpha = 1;
 
     // main 4-point silhouette: long tapered arms, thin waist
-    g.beginPath();
-    g.moveTo(half, half - arm);
-    g.quadraticCurveTo(half + waist, half - waist, half + arm, half);
-    g.quadraticCurveTo(half + waist, half + waist, half, half + arm);
-    g.quadraticCurveTo(half - waist, half + waist, half - arm, half);
-    g.quadraticCurveTo(half - waist, half - waist, half, half - arm);
-    g.closePath();
-    g.fill();
+    const fourArms = (radius) => {
+      g.beginPath();
+      g.moveTo(half, half - radius);
+      g.quadraticCurveTo(half + waist, half - waist, half + radius, half);
+      g.quadraticCurveTo(half + waist, half + waist, half, half + radius);
+      g.quadraticCurveTo(half - waist, half + waist, half - radius, half);
+      g.quadraticCurveTo(half - waist, half - waist, half, half - radius);
+      g.closePath();
+      g.fill();
+    };
+    fourArms(arm);
 
-    // subtle diagonal shimmer arms (6-point feel on larger stars)
-    if (px >= 34) {
+    // diagonal arms: a full radiant 8-point starburst, or a subtle shimmer
+    if (burst) {
+      const d = arm * 0.66;
+      g.save();
+      g.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const ang = Math.PI / 4 + (k * Math.PI) / 2;
+        const tx = half + Math.cos(ang) * d;
+        const ty = half + Math.sin(ang) * d;
+        const ox = half + Math.cos(ang - 0.35) * (d * 0.1);
+        const oy = half + Math.sin(ang - 0.35) * (d * 0.1);
+        const qx = half + Math.cos(ang + 0.35) * (d * 0.1);
+        const qy = half + Math.sin(ang + 0.35) * (d * 0.1);
+        g.moveTo(tx, ty);
+        g.quadraticCurveTo(ox, oy, half, half);
+        g.quadraticCurveTo(qx, qy, tx, ty);
+      }
+      g.fill();
+      g.restore();
+    } else if (px >= 34) {
       const d = arm * 0.4;
       g.save();
       g.globalAlpha = 0.32;
@@ -697,10 +868,10 @@ function mountHeroVortex() {
       g.globalAlpha = 0.18 + rng() * 0.55;
       g.fillRect(half + Math.cos(a) * r, half + Math.sin(a) * r, rng() < 0.35 ? 2 : 1, 1);
     }
-    // tiny soft bright core
+    // tiny soft core (ember-warm for crimson stars)
     const core = g.createRadialGradient(half, half, 0, half, half, arm * 0.14);
-    core.addColorStop(0, "rgba(255,255,255,0.55)");
-    core.addColorStop(1, "rgba(255,255,255,0)");
+    core.addColorStop(0, "rgba(" + coreRgb + ",0.6)");
+    core.addColorStop(1, "rgba(" + coreRgb + ",0)");
     g.globalAlpha = 1;
     g.fillStyle = core;
     g.beginPath();
@@ -721,11 +892,15 @@ function mountHeroVortex() {
       break;
     }
     const size = 6 + rng() * 12;
+    const kind = rng() < CONFIG.crimsonStarRatio ? "crimson" : "graphite";
+    const burst = rng() < (kind === "crimson" ? 0.42 : 0.18);
     return {
       x,
       y,
       size,
-      sprite: makeStarSprite(size),
+      kind,
+      burst,
+      sprite: makeStarSprite(size, kind, burst),
       maxAlpha: 0.3 + rng() * 0.6,
       vx: (rng() - 0.5) * 5,
       vy: (rng() - 0.5) * 4,
@@ -770,6 +945,7 @@ function mountHeroVortex() {
         vx: (rng() - 0.5) * 3.2,
         vy: (rng() - 0.5) * 2.6,
         phase: rng() * MATH_TAU,
+        crimson: rng() < 0.26,
       });
     }
 
@@ -783,21 +959,40 @@ function mountHeroVortex() {
         alpha: 0.14 + rng() * 0.34,
         phase: rng() * MATH_TAU,
         twinkle: 0.6 + rng() * 1.6,
+        crimson: rng() < 0.4,
       });
     }
 
-    // pre-rendered soft glint sprite
-    const s = document.createElement("canvas");
-    s.width = 32;
-    s.height = 32;
-    const g = s.getContext("2d");
-    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grad.addColorStop(0, "rgba(24,24,27,0.9)");
-    grad.addColorStop(0.35, "rgba(24,24,27,0.35)");
-    grad.addColorStop(1, "rgba(24,24,27,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 32, 32);
-    S.glintSprite = s;
+    // pre-rendered soft glint sprites (graphite + crimson)
+    const glint = (rgb) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 32;
+      canvas.height = 32;
+      const g = canvas.getContext("2d");
+      const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grad.addColorStop(0, "rgba(" + rgb + ",0.9)");
+      grad.addColorStop(0.35, "rgba(" + rgb + ",0.35)");
+      grad.addColorStop(1, "rgba(" + rgb + ",0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 32, 32);
+      return canvas;
+    };
+    S.glintSprite = glint("24,24,27");
+    S.glintSpriteCrimson = glint("217,35,35");
+
+    // whisper of crimson stipple embers near the vortex crest / headline
+    S.embers = [];
+    for (let i = 0; i < CONFIG.emberCount; i++) {
+      S.embers.push({
+        ang: -Math.PI / 2 + (rng() - 0.5) * 1.15,
+        rNorm: 0.6 + rng() * 0.34,
+        drift: 0.018 + rng() * 0.05,
+        size: 0.8 + rng() * 1.2,
+        alpha: 0.1 + rng() * 0.28,
+        phase: rng() * MATH_TAU,
+        twinkle: 0.5 + rng() * 1.3,
+      });
+    }
 
     if (reduceMQ.matches) {
       for (const st of S.stars) {
@@ -836,6 +1031,8 @@ function mountHeroVortex() {
         st.x = fresh.x;
         st.y = fresh.y;
         st.size = fresh.size;
+        st.kind = fresh.kind;
+        st.burst = fresh.burst;
         st.sprite = fresh.sprite;
         st.maxAlpha = fresh.maxAlpha;
         st.vx = fresh.vx;
@@ -905,10 +1102,104 @@ function mountHeroVortex() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  /* --------------------- celestial astrolabe charts ------------------- */
+
+  function drawCompassRing(x, y, r, fade, t) {
+    const op = CONFIG.constellationOpacity * fade;
+    octx.save();
+    octx.translate(x, y);
+    // static geometry: any creeping rotation makes hairline dashes crawl
+    octx.lineWidth = 0.6;
+    octx.strokeStyle = "rgba(217,35,35," + (op * 0.9).toFixed(3) + ")";
+    octx.beginPath();
+    octx.arc(0, 0, r, 0, MATH_TAU);
+    octx.stroke();
+    octx.strokeStyle = "rgba(63,63,70," + (op * 0.7).toFixed(3) + ")";
+    octx.beginPath();
+    octx.arc(0, 0, r * 0.55, 0, MATH_TAU);
+    octx.stroke();
+    octx.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      octx.moveTo(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62);
+      octx.lineTo(Math.cos(a) * r * 1.14, Math.sin(a) * r * 1.14);
+    }
+    octx.stroke();
+    octx.fillStyle = "rgba(217,35,35," + op.toFixed(3) + ")";
+    octx.beginPath();
+    octx.arc(0, 0, 1.2, 0, MATH_TAU);
+    octx.fill();
+    octx.restore();
+  }
+
+  function drawConstellation(ch, fade, t) {
+    const op = CONFIG.constellationOpacity * fade;
+    const pulse = 0.92;
+    octx.save();
+    octx.lineWidth = 0.55;
+    octx.strokeStyle = "rgba(63,63,70," + (op * 0.75 * pulse).toFixed(3) + ")";
+    octx.beginPath();
+    for (let i = 0; i < ch.nodes.length; i++) {
+      const n = ch.nodes[i];
+      if (i === 0) octx.moveTo(ch.x + n.dx, ch.y + n.dy);
+      else octx.lineTo(ch.x + n.dx, ch.y + n.dy);
+    }
+    octx.stroke();
+    // one crimson segment for an editorial accent
+    const first = ch.nodes[0];
+    const last = ch.nodes[ch.nodes.length - 1];
+    octx.strokeStyle = "rgba(217,35,35," + (op * 0.8 * pulse).toFixed(3) + ")";
+    octx.beginPath();
+    octx.moveTo(ch.x + first.dx, ch.y + first.dy);
+    octx.lineTo(ch.x + last.dx, ch.y + last.dy);
+    octx.stroke();
+    // star vertices
+    octx.fillStyle = "rgba(24,24,27," + (op * 0.9).toFixed(3) + ")";
+    for (const n of ch.nodes) {
+      octx.beginPath();
+      octx.arc(ch.x + n.dx, ch.y + n.dy, 1.1, 0, MATH_TAU);
+      octx.fill();
+    }
+    octx.restore();
+  }
+
+  function drawCharts(L) {
+    const op = CONFIG.constellationOpacity;
+    if (op <= 0.01 || !octx) return;
+    const t = S.time;
+    octx.save();
+    octx.setLineDash([3, 9]);
+    octx.lineWidth = 0.6;
+    const A = L.discScalePx * 1.18;
+    const arcs = [
+      { f: 0.92, a: op * 0.5, from: 0.35, to: 2.2, crimson: true },
+      { f: 1.16, a: op * 0.38, from: -2.6, to: -0.7, crimson: false },
+      { f: 1.34, a: op * 0.36, from: 2.9, to: 4.9, crimson: true },
+    ];
+    for (const arc of arcs) {
+      octx.strokeStyle = arc.crimson
+        ? "rgba(217,35,35," + arc.a.toFixed(3) + ")"
+        : "rgba(63,63,70," + arc.a.toFixed(3) + ")";
+      octx.beginPath();
+      octx.ellipse(L.cx, L.cy, A * arc.f, A * arc.f * L.squash, L.tiltRad, arc.from, arc.to);
+      octx.stroke();
+    }
+    octx.setLineDash([]);
+    for (const ch of S.chartAnchors) {
+      const fade = zoneFade(ch.x, ch.y);
+      if (fade < 0.15) continue;
+      if (ch.type === "ring") drawCompassRing(ch.x, ch.y, ch.r, fade, t);
+      else drawConstellation(ch, fade, t);
+    }
+    octx.restore();
+  }
+
   function drawOverlay(L, dt) {
     if (!octx) return;
     octx.clearRect(0, 0, S.width, S.height);
     const live = !reduceMQ.matches;
+
+    drawCharts(L);
 
     // ---- outer dust -------------------------------------------------
     for (let i = 0; i < S.dust.length; i++) {
@@ -924,11 +1215,12 @@ function mountHeroVortex() {
       const zf = zoneFade(d.x, d.y);
       if (zf <= 0.03) continue;
       const tw = 0.72 + 0.28 * Math.sin(S.time * 0.8 + d.phase);
-      octx.fillStyle = "rgba(24,24,27," + (d.alpha * zf * tw).toFixed(3) + ")";
+      const rgb = d.crimson ? "217,35,35" : "24,24,27";
+      octx.fillStyle = "rgba(" + rgb + "," + (d.alpha * zf * tw).toFixed(3) + ")";
       octx.fillRect(d.x, d.y, d.size, d.size);
     }
 
-    // ---- inner glints orbiting the dark rings ------------------------
+    // ---- inner glints orbiting the accretion paths --------------------
     if (S.glintSprite) {
       const radiusBase = L.discScalePx;
       const cosT = Math.cos(L.tiltRad);
@@ -943,9 +1235,29 @@ function mountHeroVortex() {
         const tw = 0.6 + 0.4 * Math.sin(S.time * g.twinkle + g.phase);
         const s = g.size * (2.6 + tw);
         octx.globalAlpha = clamp(g.alpha * tw, 0, 0.6);
-        octx.drawImage(S.glintSprite, x - s / 2, y - s / 2, s, s);
+        octx.drawImage(g.crimson ? S.glintSpriteCrimson : S.glintSprite, x - s / 2, y - s / 2, s, s);
       }
       octx.globalAlpha = 1;
+    }
+
+    // ---- crimson embers drifting off the crest ------------------------
+    if (S.embers.length) {
+      const cosT = Math.cos(L.tiltRad);
+      const sinT = Math.sin(L.tiltRad);
+      for (let i = 0; i < S.embers.length; i++) {
+        const em = S.embers[i];
+        const a = em.ang + S.time * em.drift;
+        const r = em.rNorm * L.discScalePx;
+        const ex = Math.cos(a) * r;
+        const ey = Math.sin(a) * r * L.squash;
+        const x = L.cx + ex * cosT - ey * sinT;
+        const y = L.cy + ex * sinT + ey * cosT;
+        const f = zoneFade(x, y);
+        if (f < 0.05) continue;
+        const tw = 0.55 + 0.45 * Math.sin(S.time * em.twinkle + em.phase);
+        octx.fillStyle = "rgba(217,35,35," + (em.alpha * f * tw).toFixed(3) + ")";
+        octx.fillRect(x, y, em.size, em.size);
+      }
     }
 
     // ---- respawning grainy sparkle stars ------------------------------
@@ -1230,6 +1542,7 @@ function mountHeroVortex() {
     document.removeEventListener("astro:after-swap", onAstroSwap);
     destroyWebGL();
     if (S.fallbackImg && S.fallbackImg.parentNode) S.fallbackImg.parentNode.removeChild(S.fallbackImg);
+    if (S.fallbackGlow && S.fallbackGlow.parentNode) S.fallbackGlow.parentNode.removeChild(S.fallbackGlow);
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
     const dbg = document.getElementById("ss-vortex-debug");
