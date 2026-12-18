@@ -155,7 +155,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
       <p class="text-zinc-600 mt-4">We prove every architecture through shipped systems: formal AST-to-Z3 policy verification (CodePulse, 2,000+ downloads), zero-commission multi-merchant escrow infrastructure (Voidex AI, 150+ merchants), zero-hallucination DuckDB SQL notebooks (OmniNote Studio), and fault-tolerant idempotency ledgers (PayGate Lab).</p>
     </div>
     <h2 class="text-4xl font-black tracking-tighter uppercase text-zinc-900 mb-16 text-center">Leadership</h2>
-    <div class="flex justify-center"><div class="group flex w-full max-w-xs flex-col items-center text-center"><div class="w-full aspect-[4/5] mb-6 overflow-hidden rounded-3xl bg-zinc-100"><img src="https://avatars.githubusercontent.com/u/65715580?v=4" alt="Youssif Abdelfattah" loading="lazy" decoding="async" class="h-full w-full object-cover transition-all duration-700 group-hover:scale-105 grayscale group-hover:grayscale-0"></div><h3 class="text-lg font-bold text-zinc-900">Youssif Abdelfattah</h3><p class="text-xs font-bold tracking-widest uppercase text-zinc-600 mt-1 mb-3">Founder &amp; Principal Architect</p></div></div>
+    <div class="flex justify-center"><div class="group flex w-full max-w-xs flex-col items-center text-center"><div class="w-full aspect-[4/5] mb-6 overflow-hidden rounded-3xl bg-zinc-100"><img src="https://avatars.githubusercontent.com/u/65715580?v=4" width="128" height="128" alt="Youssif Abdelfattah" loading="lazy" decoding="async" class="h-full w-full object-cover transition-all duration-700 group-hover:scale-105 grayscale group-hover:grayscale-0"></div><h3 class="text-lg font-bold text-zinc-900">Youssif Abdelfattah</h3><p class="text-xs font-bold tracking-widest uppercase text-zinc-600 mt-1 mb-3">Founder &amp; Principal Architect</p></div></div>
   </div>
 </section></main>
 <footer data-astro-cid-tgc5tww7>
@@ -168,7 +168,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
       <div data-astro-cid-tgc5tww7>
         <div class="ss-footer-col-title">Studio & Profiles</div>
         <div class="ss-footer-links" data-astro-cid-tgc5tww7>
-          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/rss.xml"  data-astro-cid-tgc5tww7>RSS Feed</a><a href="/contact/"  data-astro-cid-tgc5tww7>Book Discovery</a>
+          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/rss.xml"  data-astro-cid-tgc5tww7>RSS Feed</a><a href="https://cal.com/starshift/15min" target="_blank" rel="noopener noreferrer"data-astro-cid-tgc5tww7>Book Discovery</a>
           <a href="mailto:hello@starshift.tech" dir="ltr" class="mt-4 font-mono text-sm font-semibold text-zinc-900" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
         </div>
       </div>
@@ -212,10 +212,11 @@ window.__ssSubscribe=async function(ev,form,lang,fallback){
   try{
     var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,lang:lang})});
     var j=await r.json();
-    if(j&&j.mode==='not_configured'&&j.redirect){window.location.href=j.redirect;return false;}
+    if(j&&j.mode==='not_configured'&&j.redirect){try{sessionStorage.setItem('ss_prefill_email',email);}catch(e){console.warn(e);}window.location.href=j.redirect;return false;}
     if(r.ok&&j.ok){inp.value='';if(st)st.textContent="Subscribed! Check your inbox soon.";return false;}
-  }catch(e){}
-  window.location.href=fallback+'?email='+encodeURIComponent(email);
+  }catch(e){console.warn(e);}
+  try{sessionStorage.setItem('ss_prefill_email',email);}catch(e){console.warn(e);}
+  window.location.href=fallback;
   return false;
 };
 </script>

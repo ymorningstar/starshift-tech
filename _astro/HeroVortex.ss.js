@@ -23,7 +23,7 @@
  * Debug calibration: append ?vortexDebug=1 to the URL.
  */
 
-export const CONFIG = {
+const CONFIG = {
   imageUrl: "/images/starshift-vortex.webp", // 458 KB q88 WebP (same artwork)
   imageFallbackUrl: "/images/starshift-vortex.png",
   mirror: false, // exact artwork orientation (bottom-left → top-right sweep)

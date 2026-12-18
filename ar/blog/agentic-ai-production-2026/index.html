@@ -200,7 +200,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
       <div data-astro-cid-tgc5tww7>
         <div class="ss-footer-col-title">الاستكشاف والتواصل</div>
         <div class="ss-footer-links" data-astro-cid-tgc5tww7>
-          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>منظمة CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>معرض المؤسس</a><a href="/ar/rss.xml"  data-astro-cid-tgc5tww7>خلاصة RSS</a><a href="/ar/contact/"  data-astro-cid-tgc5tww7>احجز جلسة تقنية</a>
+          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>منظمة CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>معرض المؤسس</a><a href="/ar/rss.xml"  data-astro-cid-tgc5tww7>خلاصة RSS</a><a href="https://cal.com/starshift/15min" target="_blank" rel="noopener noreferrer"data-astro-cid-tgc5tww7>احجز جلسة تقنية</a>
           <a href="mailto:hello@starshift.tech" dir="ltr" class="mt-4 font-mono text-sm font-semibold text-zinc-900" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
         </div>
       </div>
@@ -244,10 +244,11 @@ window.__ssSubscribe=async function(ev,form,lang,fallback){
   try{
     var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,lang:lang})});
     var j=await r.json();
-    if(j&&j.mode==='not_configured'&&j.redirect){window.location.href=j.redirect;return false;}
+    if(j&&j.mode==='not_configured'&&j.redirect){try{sessionStorage.setItem('ss_prefill_email',email);}catch(e){console.warn(e);}window.location.href=j.redirect;return false;}
     if(r.ok&&j.ok){inp.value='';if(st)st.textContent="\u062a\u0645 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643 \u0628\u0646\u062c\u0627\u062d \u2014 \u0634\u0643\u0631\u0627\u064b \u0644\u0627\u0646\u0636\u0645\u0627\u0645\u0643!";return false;}
-  }catch(e){}
-  window.location.href=fallback+'?email='+encodeURIComponent(email);
+  }catch(e){console.warn(e);}
+  try{sessionStorage.setItem('ss_prefill_email',email);}catch(e){console.warn(e);}
+  window.location.href=fallback;
   return false;
 };
 </script>

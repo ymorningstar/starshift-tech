@@ -5,7 +5,8 @@
  *  - BUTTONDOWN_API_KEY
  *  - WEB3FORMS_ACCESS_KEY
  *  - NOTIFY_WEBHOOK_URL (Discord/Slack/Telegram bridge)
- * Falls back gracefully to /contact/?email=... when no env var is set yet.
+ * Falls back gracefully to the contact page (email is handed over via
+ * sessionStorage in the browser — never placed in a URL query string).
  */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -113,7 +114,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       mode: "not_configured",
-      redirect: `${base}?email=${encodeURIComponent(email)}`,
+      redirect: base,
     });
   } catch (err) {
     return res.status(502).json({ ok: false, error: err?.message || "Upstream error" });

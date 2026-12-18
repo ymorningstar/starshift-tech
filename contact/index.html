@@ -153,6 +153,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
       </div>
     </div>
 
+    <p class="mx-auto max-w-2xl pt-8 text-center font-mono text-sm text-zinc-700">Prefer a quick conversation first? <a href="https://cal.com/starshift/15min" target="_blank" rel="noopener noreferrer" class="font-semibold text-zinc-900 underline hover:no-underline">Book a 15-min call ↗</a></p>
     <form id="starshift-brief-form" class="mx-auto max-w-2xl pt-12 lg:pt-20" data-astro-cid-zlruecd3>
       <div class="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2" data-astro-cid-zlruecd3>
         <div class="form-field sm:col-span-2" data-astro-cid-zlruecd3>
@@ -169,7 +170,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
         </div>
         <div class="form-field sm:col-span-2" data-astro-cid-zlruecd3>
           <label for="c-track" class="form-label" data-astro-cid-zlruecd3>Project Focus</label>
-          <select id="c-track" data-astro-cid-zlruecd3><option>AI Agent / RAG / MCP Integration</option><option>Full-Stack SaaS MVP (Next.js / FastAPI / Supabase)</option><option>Stripe / Paymob Webhooks &amp; Billing Fix</option><option>AI-Built App Rescue &amp; Security Audit</option><option>Rust / Go / Desktop Systems Build</option></select>
+          <select id="c-track" data-astro-cid-zlruecd3><option>AI Agent / RAG / MCP Integration</option><option>Full-Stack SaaS MVP (Next.js / FastAPI / Supabase)</option><option>Stripe / Paymob Webhooks &amp; Billing Fix</option><option>AI-Built App Rescue &amp; Security Audit</option><option>Rust / Go / Desktop Systems Build</option><option>Mobile App (iOS / Android / React Native)</option><option>Data, BI &amp; Analytics Dashboard (DuckDB / PostgreSQL)</option><option>Cloud, DevOps &amp; Infrastructure Setup</option><option>EdTech / LMS / Learning Platform</option><option>Arabic NLP, Localization &amp; RTL Systems</option><option>Performance &amp; PageSpeed Optimization</option><option>Architecture Review / Technical Consulting</option><option>Not sure yet — help me scope it</option></select>
         </div>
         <div class="form-field sm:col-span-2" data-astro-cid-zlruecd3>
           <label for="c-msg" class="form-label" data-astro-cid-zlruecd3>Message*</label>
@@ -188,7 +189,8 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
       </div>
     </form>
 
-    <div class="mx-auto mt-14 grid max-w-2xl grid-cols-1 gap-4 font-mono text-sm md:grid-cols-3">
+    <div class="mx-auto mt-14 grid max-w-2xl grid-cols-1 gap-4 font-mono text-sm md:grid-cols-2">
+      <a href="https://cal.com/starshift/15min" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-zinc-900 bg-zinc-900 p-5 text-white transition hover:bg-black"><div class="text-xs text-zinc-400">LABEL</div><div dir="ltr" class="mt-1 font-bold text-white">cal.com/starshift/15min ↗</div></a>
       <a href="mailto:hello@starshift.tech" class="rounded-xl border border-zinc-200 bg-white p-5 hover:border-zinc-900"><div class="text-xs text-zinc-600">DIRECT EMAIL</div><div dir="ltr" class="mt-1 font-bold text-zinc-900">hello@starshift.tech</div></a>
       <a href="https://github.com/ymorningstar" target="_blank" rel="noopener" class="rounded-xl border border-zinc-200 bg-white p-5 hover:border-zinc-900"><div class="text-xs text-zinc-600">GITHUB</div><div dir="ltr" class="mt-1 font-bold text-zinc-900">@ymorningstar ↗</div></a>
       <a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener" class="rounded-xl border border-zinc-200 bg-white p-5 hover:border-zinc-900"><div class="text-xs text-zinc-600">INSTAGRAM</div><div dir="ltr" class="mt-1 font-bold text-zinc-900">@starshift.tech ↗</div></a>
@@ -197,7 +199,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
   <script>
     (function(){
       var params = new URLSearchParams(window.location.search);
-      if (params.get("email")) document.getElementById("c-email").value = params.get("email");
+      try{var pre=sessionStorage.getItem("ss_prefill_email")||"";if(pre){document.getElementById("c-email").value=pre;sessionStorage.removeItem("ss_prefill_email");}}catch(err){console.warn(err);}
       if (params.get("project")) document.getElementById("c-msg").placeholder = "Project reference: " + params.get("project");
       document.getElementById("starshift-brief-form").addEventListener("submit", async function(e){
         e.preventDefault();
@@ -211,7 +213,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
             document.getElementById("starshift-brief-form").reset();
             return;
           }
-        } catch(err) {}
+        } catch(err) { console.warn(err); }
         var subj=encodeURIComponent("[StarShift Inquiry] "+tr+" — "+n);
         var body=encodeURIComponent("Name: "+n+"\nEmail: "+em+"\nCompany: "+co+"\nTrack: "+tr+"\n\nBrief:\n"+m);
         window.location.href="mailto:hello@starshift.tech?subject="+subj+"&body="+body;
@@ -234,7 +236,7 @@ html[lang='ar'] #hero .hero-heading .rotator .ss-crimson{font-family:'Alexandria
       <div data-astro-cid-tgc5tww7>
         <div class="ss-footer-col-title">Studio & Profiles</div>
         <div class="ss-footer-links" data-astro-cid-tgc5tww7>
-          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/rss.xml"  data-astro-cid-tgc5tww7>RSS Feed</a><a href="/contact/"  data-astro-cid-tgc5tww7>Book Discovery</a>
+          <a href="https://github.com/ymorningstar" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>GitHub (@ymorningstar)</a><a href="https://github.com/codepulse-oss" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>CodePulse OSS</a><a href="https://www.instagram.com/starshift.tech/" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Instagram (@starshift.tech)</a><a href="https://youssif.is-a.dev" target="_blank" rel="noopener noreferrer" data-astro-cid-tgc5tww7>Founder Portfolio</a><a href="/rss.xml"  data-astro-cid-tgc5tww7>RSS Feed</a><a href="https://cal.com/starshift/15min" target="_blank" rel="noopener noreferrer"data-astro-cid-tgc5tww7>Book Discovery</a>
           <a href="mailto:hello@starshift.tech" dir="ltr" class="mt-4 font-mono text-sm font-semibold text-zinc-900" data-astro-cid-tgc5tww7>hello@starshift.tech</a>
         </div>
       </div>
@@ -278,10 +280,11 @@ window.__ssSubscribe=async function(ev,form,lang,fallback){
   try{
     var r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,lang:lang})});
     var j=await r.json();
-    if(j&&j.mode==='not_configured'&&j.redirect){window.location.href=j.redirect;return false;}
+    if(j&&j.mode==='not_configured'&&j.redirect){try{sessionStorage.setItem('ss_prefill_email',email);}catch(e){console.warn(e);}window.location.href=j.redirect;return false;}
     if(r.ok&&j.ok){inp.value='';if(st)st.textContent="Subscribed! Check your inbox soon.";return false;}
-  }catch(e){}
-  window.location.href=fallback+'?email='+encodeURIComponent(email);
+  }catch(e){console.warn(e);}
+  try{sessionStorage.setItem('ss_prefill_email',email);}catch(e){console.warn(e);}
+  window.location.href=fallback;
   return false;
 };
 </script>
