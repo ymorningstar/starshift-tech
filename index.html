@@ -101,6 +101,9 @@ footer .ss-footer-links a:hover{color:#B8292F}
 .prose a:hover{color:#B8292F}
 /* ss-no-vt-anim-v11 — instant language swap, no cross-fade/ghost on the top bar */
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;animation-duration:0s!important}
+/* ss-nav-ltr-v12 — keep the top bar layout fixed in EN and AR (no mirroring on language switch) */
+header,header nav,header nav ul{direction:ltr!important}
+
 </style>
 <link rel="preload" as="image" type="image/avif" imagesrcset="/images/starshift-vortex-fallback-480.avif 480w, /images/starshift-vortex-fallback-960.avif 960w, /images/starshift-vortex-fallback-1440.avif 1440w" imagesizes="100vw" fetchpriority="high">
 <script type="module" src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BScVxmeO.js?v=ss6"></script>

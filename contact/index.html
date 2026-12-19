@@ -102,6 +102,9 @@ html,body{background:#ffffff!important}
 .gradient-element[data-astro-cid-zlruecd3],.gradient-element[data-astro-cid-n2grlgsa]{display:none!important}
 /* ss-no-vt-anim-v11 — instant language swap, no cross-fade/ghost on the top bar */
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;animation-duration:0s!important}
+/* ss-nav-ltr-v12 — keep the top bar layout fixed in EN and AR (no mirroring on language switch) */
+header,header nav,header nav ul{direction:ltr!important}
+
 /* ss-cal-card-fix */
 a[href*="cal.com"].bg-zinc-900{color:#ffffff!important}
 a[href*="cal.com"].bg-zinc-900 .text-white{color:#ffffff!important}
